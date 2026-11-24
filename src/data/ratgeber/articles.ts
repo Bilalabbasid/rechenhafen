@@ -1,7 +1,9 @@
 import { AUTHOR_DISPLAY_NAME } from '@/config/site-owner';
 import { RatgeberArticle } from '@/types/ratgeber';
+import { WEIHNACHTSGELD_ARTICLE } from './weihnachtsgeld';
 
 export const RATGEBER_ARTICLES: RatgeberArticle[] = [
+  WEIHNACHTSGELD_ARTICLE,
   {
     slug: 'werktage-arbeitstage-unterschied',
     title: 'Werktage vs. Arbeitstage: Der Unterschied bei Urlaub, Fristen & Samstag',

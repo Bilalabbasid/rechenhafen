@@ -272,6 +272,7 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
             BONUS_AMOUNTS.map((b) => [eur(b), ...BONUS_SALARIES.map((s) => eur(bonusNet(s, b)))]),
           ),
           `Bei ${eur0(75000)} Jahresgehalt bleibt von 5.000 € Bonus ${eur(BONUS_5000_75K)}, bei ${eur0(50000)} sind es ${eur(BONUS_5000_50K)}. Der höhere Steuersatz wird teilweise dadurch ausgeglichen, dass das reguläre Gehalt schon über der Beitragsbemessungsgrenze der Kranken- und Pflegeversicherung (${eur0(CFG.bbgKrankenversicherungJahr)} im Jahr 2026) liegt. Auf den Bonus fallen dann nur noch Renten- und Arbeitslosenbeiträge an.`,
+          'Speziell zum Weihnachtsgeld, mit Tabellen für ein ganzes Monatsgehalt und einem Vergleich der Steuerklassen: [Weihnachtsgeld 2026: Wie viel bleibt netto?](/ratgeber/weihnachtsgeld-netto-berechnen-2026/)',
         ].join('\n\n'),
       },
     ],

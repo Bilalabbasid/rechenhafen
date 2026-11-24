@@ -116,7 +116,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     metaTitle: 'Steuer- & Gehaltsrechner – Brutto-Netto, Einkommensteuer & Abgaben',
     metaDescription: 'Steuer- und Gehaltsrechner 2026: Netto aus Brutto, Einkommensteuer, Splittingvorteil, Minijob, Midijob, Abfindung und Arbeitgeberkosten berechnen.',
     introText: "Hier rechnen Sie aus, was vom Gehalt nach Lohnsteuer und Sozialabgaben übrig bleibt, welches Brutto für ein Wunsch-Netto nötig ist und wie hoch die Einkommensteuer auf ein zu versteuerndes Einkommen ausfällt. Weitere Rechner decken den Splittingvorteil von Ehepaaren, Minijob und Midijob, Boni, Abfindungen mit Fünftelregelung, die Netto-Rente, die Gewerbesteuer und die Kosten eines Arbeitsplatzes für den Arbeitgeber ab.\n\nGrundlage sind der Einkommensteuertarif nach § 32a EStG, der Solidaritätszuschlag, die Beitragssätze und Beitragsbemessungsgrenzen der Sozialversicherung sowie die Regeln für den Übergangsbereich nach § 20 SGB IV. Voreingestellt ist das Jahr 2026; in den meisten Rechnern lässt sich zum Vergleich 2025 wählen, etwa für die Steuererklärung des Vorjahres.\n\nDie Ergebnisse gelten für typische Fälle. Eingetragene Freibeträge, das Faktorverfahren, Werbungskosten über dem Pauschbetrag oder Lohnersatzleistungen im Progressionsvorbehalt verändern Ihre tatsächliche Steuer; maßgeblich sind Lohnabrechnung und Steuerbescheid.",
-    relevantArticleSlugs: ["grenzsteuersatz-durchschnittssteuersatz-unterschied","lohnsteuer-einkommensteuer-unterschied"],
+    relevantArticleSlugs: ["weihnachtsgeld-netto-berechnen-2026","grenzsteuersatz-durchschnittssteuersatz-unterschied","lohnsteuer-einkommensteuer-unterschied"],
   },
   {
     id: 'gesundheit-fitness',
