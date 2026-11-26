@@ -311,7 +311,7 @@ describe('Audit Improvements: 8 Scoped Calculators', () => {
       'spritkostenrechner': 'Spritkostenrechner: Fahrtkosten mit Maut & Mitfahrern',
       'brutto-netto-rechner': 'Brutto-Netto-Rechner 2026: Gehalt, Stundenlohn, Werkstudent',
       'gasverbrauch-kwh-m3-rechner': 'Gasverbrauch berechnen: Zählerstände & m³ in kWh',
-      'gaskostenrechner': 'Gaskostenrechner: kWh, m³, Grundpreis & Monatskosten',
+      'gaskostenrechner': 'Gaskostenrechner kWh: Gaskosten pro Jahr & Monat berechnen',
       'kies-splitt-rechner': 'Splittrechner: Wie viel Splitt brauche ich?',
       'fahrtkostenrechner': 'Fahrtkostenrechner: Kosten berechnen & aufteilen',
       'autobahn-maut-rechner-vignette': 'Mautrechner: Österreich, Schweiz & Brenner',

@@ -137,8 +137,8 @@ export const HAUSHALT_CALCULATORS: CalculatorDefinition[] = [
     shortName: 'Gaskosten berechnen',
     category: 'haushalt-energie',
     subcategory: 'Gas & Heizung',
-    metaTitle: 'Gaskostenrechner: kWh, m³, Grundpreis & Monatskosten',
-    metaDescription: 'Gaskosten kostenlos berechnen: 14.000 kWh × 10 ct + 120 € Grundpreis = 1.520 € im Jahr (127 € im Monat). Auch aus Zählerständen in m³.',
+    metaTitle: 'Gaskostenrechner kWh: Gaskosten pro Jahr & Monat berechnen',
+    metaDescription: 'Gasverbrauch in kWh oder m³, Arbeitspreis in ct/kWh und Grundpreis eingeben: Jahres- und Monatskosten sofort berechnet. Kostenlos, ohne Anmeldung.',
     h1: 'Gaskosten berechnen: Jahreskosten, Grundpreis und Monatsdurchschnitt',
     shortDescription: 'Berechnet aus Ihrem Verbrauch (kWh oder zwei Zählerstände in m³), dem Arbeitspreis und dem Grundpreis die jährlichen Gaskosten und den monatlichen Durchschnitt. Brennwert und Zustandszahl Ihrer Gasabrechnung bestimmen dabei die Umrechnung von m³ in kWh.',
     searchKeywords: [

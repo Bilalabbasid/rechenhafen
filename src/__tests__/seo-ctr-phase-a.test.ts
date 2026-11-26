@@ -20,7 +20,7 @@ describe('Phase A: metadata and technical SEO', () => {
     expect(getCalc('nudeln-rohmaerk-gewicht-rechner').h1).toBe('Nudel-Rechner: Menge pro Person und roh/gekocht umrechnen');
     expect(getCalc('oelheizung-verbrauch-rechner').metaTitle).toBe('Heizölverbrauch berechnen: Liter pro m², Jahr & Kosten');
     expect(getCalc('oelheizung-verbrauch-rechner').h1).toBe('Heizölverbrauch berechnen: Liter pro Jahr und Heizölkosten');
-    expect(getCalc('gaskostenrechner').metaTitle).toBe('Gaskostenrechner: kWh, m³, Grundpreis & Monatskosten');
+    expect(getCalc('gaskostenrechner').metaTitle).toBe('Gaskostenrechner kWh: Gaskosten pro Jahr & Monat berechnen');
     expect(getCalc('gaskostenrechner').h1).toBe('Gaskosten berechnen: Jahreskosten, Grundpreis und Monatsdurchschnitt');
   });
 
