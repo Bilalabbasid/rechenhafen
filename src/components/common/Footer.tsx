@@ -38,7 +38,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className={styles.footerColTitle}>Rechner-Bereiche</h4>
+          <h2 className={styles.footerColTitle}>Rechner-Bereiche</h2>
           <ul className={styles.footerList}>
             {popularCategories.map((cat) => (
               <li key={cat.id}>
@@ -51,7 +51,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className={styles.footerColTitle}>Weitere Kategorien</h4>
+          <h2 className={styles.footerColTitle}>Weitere Kategorien</h2>
           <ul className={styles.footerList}>
             {moreCategories.map((cat) => (
               <li key={cat.id}>
@@ -64,7 +64,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className={styles.footerColTitle}>Plattform & Recht</h4>
+          <h2 className={styles.footerColTitle}>Plattform & Recht</h2>
           <ul className={styles.footerList}>
             <li><Link href="/rechner/" className={styles.footerLink}>Alle Rechner (Verzeichnis)</Link></li>
             <li><Link href="/ratgeber/" className={styles.footerLink}>Ratgeber & Magazin</Link></li>

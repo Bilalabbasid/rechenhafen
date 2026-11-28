@@ -16,7 +16,7 @@ export default function CalculatorCta({ calc, variant = 'inline' }: CalculatorCt
     return (
       <div className={styles.calcCtaMini}>
         {calc.badge && <span className={styles.categoryBadge}>{calc.badge}</span>}
-        <h3 className={styles.calcCtaMiniTitle}>{calc.title}</h3>
+        <p className={styles.calcCtaMiniTitle}>{calc.title}</p>
         <p className={styles.calcCtaMiniDesc}>{calc.description}</p>
         <Link href={href} className={styles.calcCtaMiniButton}>
           <Calculator size={16} />
@@ -32,7 +32,7 @@ export default function CalculatorCta({ calc, variant = 'inline' }: CalculatorCt
         <Calculator size={14} style={{ display: 'inline', marginRight: '4px', verticalAlign: 'middle' }} />
         Direkt online berechnen
       </span>
-      <h3 className={styles.calcCtaTitle}>{calc.title}</h3>
+      <p className={styles.calcCtaTitle}>{calc.title}</p>
       <p className={styles.calcCtaDesc}>{calc.description}</p>
       <div>
         <Link href={href} className={styles.calcCtaButton}>

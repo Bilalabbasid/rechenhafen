@@ -93,6 +93,9 @@ export default function AllCalculatorsDirectory({ calculators, categories }: Pro
 
   return (
     <div>
+      <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: '0 0 var(--space-3)', color: 'var(--color-text-primary)' }}>
+        Alle Rechner von A bis Z
+      </h2>
       {/* Controls Bar: Search & Filters */}
       <div style={{
         background: 'var(--color-surface)',

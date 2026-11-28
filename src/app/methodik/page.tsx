@@ -255,7 +255,7 @@ export default function MethodikPage() {
               <strong>Düsseldorfer Tabelle Beispielfälle:</strong> Unterhaltsberechnungen werden anhand der offiziellen Anwendungsbeispiele des OLG Düsseldorf für unterschiedliche Altersstufen, Einkommensgruppen und Selbstbehalte automatisiert verifiziert.
             </li>
             <li>
-              <strong>Automatisierte Schutztests (Vitest):</strong> Bei jedem Code-Update prüfen über 1.280 automatisierte Unittests, dass keine Formel fehlerhafte Datentypen, <code>NaN</code> oder <code>Infinity</code> zurückgibt und alle Randwerte (Schaltjahre, Null-Zinsen, Höchstbeträge) sauber abgefangen werden.
+              <strong>Automatisierte Schutztests (Vitest):</strong> Bei jedem Code-Update prüfen über 1.700 automatisierte Tests, dass keine Formel fehlerhafte Datentypen, <code>NaN</code> oder <code>Infinity</code> zurückgibt und alle Randwerte (Schaltjahre, Null-Zinsen, Höchstbeträge) sauber abgefangen werden.
             </li>
           </ul>
         </section>
