@@ -834,7 +834,7 @@ export const AUTO_PAGE_CONTENT: PageContentMap = {
       },
       {
         title: 'Rechnerische Spitzenwerte und was das Modell nicht weiß',
-        content: `Spitzenwerte nach der Widmark-Formel des Rechners, ohne Abbau:\n\n${PR_TABLE}\n\nDie Formel kennt weder Mageninhalt noch Trinkgeschwindigkeit, Medikamente oder den individuellen Abbau. Sie unterstellt außerdem, dass der gesamte Alkohol ins Blut gelangt; tatsächlich schwanken die Werte zwischen Menschen gleichen Gewichts deutlich. Das Ergebnis taugt deshalb, um die Größenordnung zu verstehen, aber **nicht als Test, ob Sie fahren dürfen oder fahrtüchtig sind**. Schon unter 0,5 ‰ kann bei Fahrfehlern eine Straftat vorliegen.`,
+        content: `Spitzenwerte nach der Widmark-Formel des Rechners, ohne Abbau:\n\n${PR_TABLE}\n\nDie Formel kennt weder Mageninhalt noch Trinkgeschwindigkeit, Medikamente oder den individuellen Abbau. Sie unterstellt außerdem, dass der gesamte Alkohol ins Blut gelangt; tatsächlich schwanken die Werte zwischen Menschen gleichen Gewichts deutlich. Das Ergebnis taugt deshalb, um die Größenordnung zu verstehen, aber **nicht als Test, ob Sie fahren dürfen oder fahrtüchtig sind**. Schon unter 0,5 ‰ kann bei Fahrfehlern eine Straftat vorliegen.\n\nWie viel Alkohol in Glühwein, Glühwein mit Schuss und Feuerzangenbowle steckt und wie lange der Abbau dauert: [Glühwein und Promille](/ratgeber/gluehwein-promille-berechnen/)`,
       },
       {
         title: 'Widmark-Formel: Promille nach Widmark berechnen, Schritt für Schritt',

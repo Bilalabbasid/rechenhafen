@@ -1,6 +1,9 @@
 import { AUTHOR_DISPLAY_NAME } from '@/config/site-owner';
 import { RatgeberArticle } from '@/types/ratgeber';
 import { WEIHNACHTSGELD_ARTICLE } from './weihnachtsgeld';
+import { BRUECKENTAGE_2027_ARTICLE } from './brueckentage2027';
+import { MINDESTLOHN_2027_ARTICLE } from './mindestlohn2027';
+import { GLUEHWEIN_PROMILLE_ARTICLE } from './gluehweinPromille';
 import { CO2_PRICE_2026_CORRIDOR, EMISSION_FACTORS } from '@/data/emissions';
 import { calculateLandlordTenantCO2 } from '@/lib/calculators/co2';
 import { formatCurrency, formatNumber } from '@/lib/formatters';
@@ -26,6 +29,9 @@ const FW_KOSTAUFG = fernwaermeSplit(0.447);
 const FW_GAS_HEAT_FACTOR = EMISSION_FACTORS.brennstoff_erdgas_ebev.value / 0.9;
 
 export const RATGEBER_ARTICLES: RatgeberArticle[] = [
+  BRUECKENTAGE_2027_ARTICLE,
+  GLUEHWEIN_PROMILLE_ARTICLE,
+  MINDESTLOHN_2027_ARTICLE,
   WEIHNACHTSGELD_ARTICLE,
   {
     slug: 'werktage-arbeitstage-unterschied',

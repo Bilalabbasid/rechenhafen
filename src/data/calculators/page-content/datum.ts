@@ -646,7 +646,7 @@ export const DATUM_PAGE_CONTENT: PageContentMap = {
       },
       {
         title: 'Vom Kalenderjahr zu Ihren tatsächlichen Arbeitstagen',
-        content: `Für Steuererklärung, Jahresplanung oder Teilzeit-Vereinbarungen brauchen Sie meist nicht die Kalender-, sondern Ihre persönlichen Arbeitstage:\n\n1. Arbeitstage des Jahres für Ihr Bundesland ermitteln (Tabelle oder Rechner).\n2. Urlaubstage abziehen. Gesetzlich sind mindestens 24 Werktage vorgeschrieben (§ 3 BUrlG), bei einer 5-Tage-Woche entspricht das 20 Arbeitstagen.\n3. Krankheitstage, Homeoffice-Tage (für die Entfernungspauschale) und Dienstreisetage abziehen.\n\nBeispiel: Nordrhein-Westfalen 2027 mit ${AT_NW.y27} Arbeitstagen, 30 Urlaubstagen und 5 Krankheitstagen ergibt ${AT_NW.y27 - 35} tatsächliche Arbeitstage.`,
+        content: `Für Steuererklärung, Jahresplanung oder Teilzeit-Vereinbarungen brauchen Sie meist nicht die Kalender-, sondern Ihre persönlichen Arbeitstage:\n\n1. Arbeitstage des Jahres für Ihr Bundesland ermitteln (Tabelle oder Rechner).\n2. Urlaubstage abziehen. Gesetzlich sind mindestens 24 Werktage vorgeschrieben (§ 3 BUrlG), bei einer 5-Tage-Woche entspricht das 20 Arbeitstagen.\n3. Krankheitstage, Homeoffice-Tage (für die Entfernungspauschale) und Dienstreisetage abziehen.\n\nBeispiel: Nordrhein-Westfalen 2027 mit ${AT_NW.y27} Arbeitstagen, 30 Urlaubstagen und 5 Krankheitstagen ergibt ${AT_NW.y27 - 35} tatsächliche Arbeitstage.\n\nWelche Brückentage sich 2027 lohnen, mit allen Feiertagen, Urlaubstagen und Arbeitstagen je Bundesland: [Brückentage 2027 und Arbeitstage je Bundesland](/ratgeber/brueckentage-2027/)`,
       },
     ],
     faqs: [

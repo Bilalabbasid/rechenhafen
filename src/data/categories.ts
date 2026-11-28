@@ -12,7 +12,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     metaTitle: 'Datum- & Zeitrechner – Alter, Tage, Arbeitstage & Zeitspannen',
     metaDescription: 'Tage zwischen zwei Daten zählen, Arbeitstage je Bundesland, Kalenderwoche nach ISO, genaues Alter und Arbeitszeit mit Pause berechnen.',
     introText: "Hier finden Sie Rechner, die mit Kalenderdaten und Uhrzeiten arbeiten: das genaue Alter, die Tage zwischen zwei Daten, ein Datum plus oder minus einer Anzahl Tage, Kalenderwochen, Schaltjahre, den Rentenbeginn nach Jahrgang und die Dauer einer Schicht abzüglich Pause.\n\nGezählt wird nach dem gregorianischen Kalender, Schalttage eingeschlossen. Kalenderwochen folgen ISO 8601: Die Woche beginnt am Montag, KW 1 enthält den 4. Januar. Der Arbeitstage-Rechner unterscheidet Arbeitstage (Montag bis Freitag) von Werktagen (Montag bis Samstag) und zieht auf Wunsch die gesetzlichen Feiertage eines Bundeslandes ab.\n\nDie Rechner zählen Tage, sie prüfen aber keine Fristen im rechtlichen Sinn. Ob sich ein Fristende wegen eines Wochenendes oder Feiertags verschiebt (§ 193 BGB), beurteilen Sie selbst oder fragen die zuständige Stelle.",
-    relevantArticleSlugs: ["werktage-arbeitstage-unterschied","lebensmonate-berechnen"],
+    relevantArticleSlugs: ["brueckentage-2027","werktage-arbeitstage-unterschied","lebensmonate-berechnen"],
   },
   {
     id: 'mathematik',
@@ -103,7 +103,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     metaTitle: 'Arbeit- & Gehaltsrechner – Stundenlohn, Teilzeit & Arbeitszeit',
     metaDescription: 'Stundenlohn aus Monatsgehalt, Teilzeit, Überstunden und Urlaubsabgeltung sowie Kurzarbeiter-, Kranken- und Arbeitslosengeld 2026 berechnen.',
     introText: "Diese Rechner beantworten Fragen rund um den Arbeitsvertrag: Was ist eine Arbeitsstunde wert, was bleibt bei weniger Wochenstunden, was bringt eine Gehaltserhöhung, und wie viel sind Überstunden oder nicht genommener Urlaub in Euro wert? Für Zeiten ohne volles Gehalt gibt es Rechner zu Kurzarbeitergeld, Krankengeld, Mutterschaftsgeld, Arbeitslosengeld I und Grundsicherungsgeld (bis Juni 2026 Bürgergeld).\n\nMonatsgehälter werden mit 13 Wochen pro Quartal umgerechnet, also mit gut 4,33 Wochen je Monat. Die Leistungssätze von Arbeitsagentur und Krankenkassen, die steuerfreien Zuschläge nach § 3b EStG sowie die Freigrenzen für Sachbezüge und Ehrenamt sind mit den Werten für 2026 hinterlegt.\n\nEinige Rechner schätzen das Netto pauschal, statt die Lohnsteuer vollständig zu berechnen; am Ergebnis steht dann „geschätzt“. Tarifverträge, Betriebsvereinbarungen und Ihr Arbeitsvertrag können günstigere Regeln enthalten, die hier nicht abgebildet sind.",
-    relevantArticleSlugs: ["stundenlohn-aus-monatsgehalt-berechnen","teilzeit-gehalt-berechnen"],
+    relevantArticleSlugs: ["mindestlohn-2027-netto","stundenlohn-aus-monatsgehalt-berechnen","teilzeit-gehalt-berechnen"],
   },
   {
     id: 'steuern-gehalt',
@@ -129,7 +129,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     metaTitle: 'Gesundheits- & Fitnessrechner – BMI, Kalorienbedarf & Puls',
     metaDescription: 'BMI und Taille einordnen, Kalorienbedarf nach Mifflin-St Jeor, Eiweiß und Makros, Blutdruck nach ESH, Pulszonen – Schätzwerte, keine Diagnose.',
     introText: "Die Rechner in Gesundheit & Fitness schätzen Körpermaße, Energiebedarf und Trainingswerte aus wenigen Angaben: BMI und Taillenumfang, Grundumsatz und Tagesbedarf, Eiweiß und Makronährstoffe, Pulszonen sowie den Kalorienverbrauch beim Gehen, Schwimmen oder Radfahren. Dazu kommen Rechner für Blutdruck-Einordnung, Koffein- und Alkoholabbau und Intervallfasten.\n\nGrundlage sind veröffentlichte Formeln und Grenzwerte, zum Beispiel die BMI-Klassen der WHO, die Mifflin-St-Jeor-Gleichung für den Grundumsatz, die Blutdruck-Einteilung der European Society of Hypertension und die Eiweiß-Referenzwerte der DGE. Bei jedem Rechner steht, welche Formel er verwendet.\n\nAlle Ergebnisse sind Durchschnittswerte für gesunde Erwachsene. Sie stellen keine Diagnose und ersetzen keine ärztliche Untersuchung; bei Beschwerden, in der Schwangerschaft oder mit Vorerkrankungen sprechen Sie bitte mit Ihrer Ärztin oder Ihrem Arzt.",
-    relevantArticleSlugs: ["1-cup-milch-in-gramm","erythrit-statt-zucker-backen"],
+    relevantArticleSlugs: ["gluehwein-promille-berechnen","1-cup-milch-in-gramm","erythrit-statt-zucker-backen"],
   },
   {
     id: 'familie-schwangerschaft',
