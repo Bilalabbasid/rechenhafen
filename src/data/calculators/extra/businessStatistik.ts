@@ -2126,7 +2126,7 @@ export const EXTRA_BUSINESS_STATISTIK: CalculatorDefinition[] = [
     inputs: [
           {
                 "id": "costOfGoodsSold",
-                "label": "Jährlicher Wareneinsatz (Wareneinkauf zu Einstandspreisen)",
+                "label": "Jährlicher Wareneinsatz (verkaufte Ware zu Einstandspreisen)",
                 "type": "number",
                 "defaultValue": 600000,
                 "min": 1000,
@@ -4147,7 +4147,7 @@ export const EXTRA_BUSINESS_STATISTIK: CalculatorDefinition[] = [
               primary: { label: p + '. Perzentil (P' + p + ')', value: val, formattedValue: formatNumber(val, 2), unit: '' },
               details: [
                 { label: 'Sortierte Reihe', value: arr.join(' ; '), formattedValue: arr.map(x => formatNumber(x, 1)).join(' ; ') },
-                { label: 'Bedeutung', value: p, formattedValue: p + ' % aller Messwerte sind kleiner oder gleich ' + formatNumber(val, 2) },
+                { label: 'Bedeutung', value: p, formattedValue: 'Rund ' + p + ' % der Messwerte sind kleiner oder gleich ' + formatNumber(val, 2) + ' (bei wenigen Werten wegen der Interpolation nur ungefähr)' },
                 { label: 'Perzentil-Rang Index', value: index + 1, formattedValue: formatNumber(index + 1, 2) + ' von ' + n },
                 { label: 'Median (50. Perzentil)', value: (arr[2] + arr[3]) / 2, formattedValue: formatNumber((arr[2] + arr[3]) / 2, 2) },
               ],
@@ -4171,8 +4171,8 @@ export const EXTRA_BUSINESS_STATISTIK: CalculatorDefinition[] = [
           "resultSummary": "P90 = 77,50"
     },
     content: {
-      intro: 'Das p-te Perzentil teilt eine sortierte Stichprobe so, dass mindestens p Prozent der Messwerte kleiner oder gleich diesem Schwellenwert sind.',
-      details: 'Das 50. Perzentil ist der Median. Das 90. Perzentil markiert den Wert, den 90 % der Probanden unterschreiten und nur 10 % übertreffen (Standardmaß bei Gehaltstabellen, Server-Antwortzeiten und Kinderperzentilen).',
+      intro: 'Das p-te Perzentil teilt eine sortierte Stichprobe so, dass ungefähr p Prozent der Messwerte kleiner oder gleich diesem Schwellenwert sind. Liegt der Wert zwischen zwei Messwerten, wird linear interpoliert, wie in Excel mit QUANTIL.INKL.',
+      details: 'Das 50. Perzentil ist der Median. Das 90. Perzentil markiert den Wert, den rund 90 % der Probanden unterschreiten und rund 10 % übertreffen (Standardmaß bei Gehaltstabellen, Server-Antwortzeiten und Kinderperzentilen).',
     },
     faqs: [
       { question: 'Was bedeuten Perzentilkurven im gelben Kinderuntersuchungsheft (U-Heft)?', answer: 'Liegt das Körpergewicht eines Babys auf der 75. Perzentilkurve, wiegen genau 75 Prozent aller gesunden gleichaltrigen Kinder weniger und 25 Prozent wiegen mehr.' },

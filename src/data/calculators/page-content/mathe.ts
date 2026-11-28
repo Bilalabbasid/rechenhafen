@@ -54,6 +54,29 @@ for (let m = 18; multiples18.length < 10; m += 18) {
 const kgv46 = kgv(4, 6);
 const kgv4610 = kgv(kgv46, 10);
 const kgvBus = kgv(12, 20);
+// Hauptnenner: 5/8 + 7/12 und 3/8 + 5/6 + 7/9, Ergebnis jeweils mit dem Bruchrechner geprüft
+const hnKgv = kgv(8, 12);
+const hnSumme = bruch({ num1: 5, den1: 8, op: '+', num2: 7, den2: 12 });
+const HN_DREI: Array<[number, number]> = [[3, 8], [5, 6], [7, 9]];
+const hnDreiKgv = kgv(kgv(8, 6), 9);
+const hnDreiZaehler = HN_DREI.map(([z, n]) => z * (hnDreiKgv / n));
+const hnZwischen = bruch({ num1: 3, den1: 8, op: '+', num2: 5, den2: 6 });
+const [hnZwZ, hnZwN] = String(hnZwischen.primary.formattedValue).split(' / ').map(Number);
+const hnDreiSumme = bruch({ num1: hnZwZ, den1: hnZwN, op: '+', num2: 7, den2: 9 });
+// kgV von drei Zahlen: zwei Durchgänge im Rechner
+const KGV_DREI: Array<[number, number, number]> = [[6, 8, 9], [12, 15, 20], [3, 4, 5], [8, 12, 18], [10, 14, 35], [6, 10, 15]];
+const kgvDreiRows = KGV_DREI.map(([a, b, c]) => {
+  const s1 = kgv(a, b);
+  return [`${a}, ${b}, ${c}`, `kgV(${a}, ${b}) = ${s1}`, `kgV(${s1}, ${c}) = ${kgv(s1, c)}`, `**${kgv(s1, c)}**`, f(a * b * c, 0)];
+});
+const kgv61015 = kgv(kgv(6, 10), 15);
+const ggt61015 = ggt(ggt(6, 10), 15);
+const kgvKette: number[] = [];
+for (let n = 2, acc = 1; n <= 10; n++) {
+  acc = kgv(acc, n);
+  kgvKette.push(acc);
+}
+const kgvBis10 = kgvKette[kgvKette.length - 1];
 
 // ==================== ggT ====================
 const GGT_FRACTIONS: Array<[number, number]> = [[18, 24], [42, 56], [45, 75], [84, 126], [64, 96], [39, 52]];
@@ -66,6 +89,31 @@ const ggt3045 = ggt(30, 45);
 const ggt304575 = ggt(ggt3045, 75);
 const stoffGgt = ggt(90, 150);
 const ggt1545 = ggt(15, 45);
+// ggT von drei Zahlen: der Rechner hat zwei Felder, also zweimal hintereinander rechnen
+const GGT_DREI: Array<[number, number, number]> = [[15, 50, 150], [49, 72, 182], [12, 18, 30], [84, 126, 210], [36, 90, 126]];
+const ggtDrei = (a: number, b: number, c: number) => {
+  const schritt1 = ggt(a, b);
+  return { schritt1, ergebnis: ggt(schritt1, c) };
+};
+const ggtDreiRows = GGT_DREI.map(([a, b, c]) => {
+  const { schritt1, ergebnis } = ggtDrei(a, b, c);
+  return [`${a}, ${b}, ${c}`, `ggT(${a}, ${b}) = ${schritt1}`, `ggT(${schritt1}, ${c}) = ${ergebnis}`, `**${ergebnis}**`, `${a / ergebnis}, ${b / ergebnis}, ${c / ergebnis}`];
+});
+const ggt1550150 = ggtDrei(15, 50, 150);
+const ggt4972182 = ggtDrei(49, 72, 182);
+const ggt49182 = ggt(49, 182);
+const ggt72182 = ggt(72, 182);
+const euklidSchritte = (a: number, b: number) => {
+  const schritte: string[] = [];
+  let x = Math.max(a, b);
+  let y = Math.min(a, b);
+  while (y !== 0) {
+    schritte.push(`${x} = ${Math.floor(x / y)} · ${y} + ${x % y}`);
+    [x, y] = [y, x % y];
+  }
+  return schritte;
+};
+const euklid7249 = euklidSchritte(72, 49);
 
 // ==================== Dreisatz ====================
 const ds = (a1: number, b1: number, a2: number, type: 'direct' | 'indirect') =>
@@ -91,6 +139,27 @@ const fehlendeNote = zielSchnitt * (num(avgBisher, 'count') + 1) - num(avgBisher
 const avgProbe = calculateAverage({ numbers: `2; 3; 2; 4; ${f(fehlendeNote, 1)}` });
 const harmonisch = 2 / (1 / 60 + 1 / 40);
 const klassenSchnitt = (20 * 2.0 + 30 * 3.0) / 50;
+// Gewichten durch Mehrfacheingabe: Klassenarbeiten 3 und 4 zählen doppelt, dazu 1, 2, 2
+const avgEinfach = calculateAverage({ numbers: '3; 4; 1; 2; 2' });
+const avgDoppelt = calculateAverage({ numbers: '3; 3; 4; 4; 1; 2; 2' });
+const ECTS_MODULE: Array<[string, number, number]> = [['Analysis', 1.7, 10], ['Programmierung', 2.3, 5], ['Statistik', 1.3, 5], ['Projektarbeit', 2.7, 15]];
+const ectsListe = ECTS_MODULE.flatMap(([, note, ects]) => Array(ects / 5).fill(f(note, 1))).join('; ');
+const avgEcts = calculateAverage({ numbers: ectsListe });
+const avgEctsOhne = calculateAverage({ numbers: ECTS_MODULE.map(([, note]) => f(note, 1)).join('; ') });
+const ectsSumme = ECTS_MODULE.reduce((s, [, , e]) => s + e, 0);
+const ectsRows = ECTS_MODULE.map(([modul, note, ects]) => [modul, f(note, 1), ects, ects / 5, f(note * ects, 1)]);
+// Typische Fehler
+const quotenMittel = calculateAverage({ numbers: '90; 50' });
+const quoteGesamt = ((9 + 20) / (10 + 40)) * 100;
+const avgTausenderpunkt = calculateAverage({ numbers: '2.400; 2.600; 3.000' });
+const avgOhnePunkt = calculateAverage({ numbers: '2400; 2600; 3000' });
+const avgMitNull = calculateAverage({ numbers: '1200; 1350; 0; 1280' });
+const avgOhneNull = calculateAverage({ numbers: '1200; 1350; 1280' });
+// FAQ: Median außerhalb der Liste, Wirkung einer neuen Note
+const avgMedianNeu = calculateAverage({ numbers: '2; 2; 3; 4' });
+const avgAcht = calculateAverage({ numbers: '2; 3; 2; 3; 2; 3; 2; 3' });
+const avgAchtPlus1 = calculateAverage({ numbers: '2; 3; 2; 3; 2; 3; 2; 3; 1' });
+const avgVierPlus1 = calculateAverage({ numbers: '2; 3; 2; 3; 1' });
 
 // ==================== Kubikwurzel ====================
 const kubikZahlen = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -98,6 +167,14 @@ const KUBIK_KRUMM = [2, 3, 5, 10, 20, 50, 100, 200, 500];
 const cb = (x: number) => kubik({ val: x }).primary.value as number;
 const cb200 = cb(200);
 const cbSumme = cb(8 + 27);
+// Würfelkante aus Volumen: 1 Liter = 1 dm³, also liefert ³√(Liter) die Kante in dm
+const KUBIK_LITER = [1, 10, 50, 100, 300, 500, 1000, 3000, 10000];
+const kubikLiterRows = KUBIK_LITER.map((l) => [`${f(l, 0)} l`, `${f(cb(l), 3)} dm`, `${f(cb(l) * 10, 1)} cm`]);
+const cbTank = cb(1500);
+const cbTankProbe = num(kubik({ val: 1500 }), 'check');
+const cbFalle = kubik({ val: 1000 });
+const cbMillion = cb(1000000);
+const cbKugelR = cb((3 * 1000) / (4 * Math.PI)); // Kugel mit 1 Liter = 1.000 cm³
 
 // ==================== Zehnerpotenzen ====================
 const zp = (x: number) => zehner({ numberVal: x }).primary.formattedValue as string;
@@ -109,6 +186,23 @@ const ZEHNER_BEISPIELE: Array<[string, number]> = [
   ['0,00045 (z. B. Meter)', 0.00045],
   ['2,5 Mikrometer in Metern', 0.0000025],
 ];
+const zpMin = (x: number) => minus(zp(x));
+// 576 ng in andere Masseeinheiten (Faktor = Exponent gegenüber Nanogramm)
+const NG_WERT = 576;
+const NG_ZEILEN: Array<[string, string, number]> = [
+  ['Mikrogramm (µg)', '10⁻³', NG_WERT * 1e-3],
+  ['Milligramm (mg)', '10⁻⁶', NG_WERT * 1e-6],
+  ['Gramm (g)', '10⁻⁹', NG_WERT * 1e-9],
+  ['Kilogramm (kg)', '10⁻¹²', NG_WERT * 1e-12],
+];
+const ngNorm = zehner({ numberVal: NG_WERT });
+// 10⁴⁰ Sekunden in Stunden, Tagen und Jahren (Jahr = 365,25 Tage)
+const SEK_GROSS = 1e40;
+const sekStunden = SEK_GROSS / 3600;
+const sekTage = SEK_GROSS / 86400;
+const sekJahre = SEK_GROSS / (365.25 * 86400);
+const sekStundenRoh = 1 / 3.6;
+const zpDivision = 1.2e8 / 4e3;
 
 // ==================== Modulo ====================
 const mod = (a: number, b: number) => modulo({ dividend: a, divisor: b });
@@ -122,6 +216,22 @@ const modNeg = mod(-7, 3);
 const modKongruent = mod(17, 12);
 const modTR = mod(1234, 17);
 const modKlein = mod(5, 8);
+// Vergleich: Rest mit abgerundetem Quotienten (Rechner, Excel, Python) vs. Rest mit zur Null gekürztem Quotienten (JS, Java, C)
+const modTrunc = (a: number, b: number) => a - b * Math.trunc(a / b) + 0;
+const MOD_NEG_PAARE: Array<[number, number]> = [[-1, 7], [-10, 4], [-13, 5], [-15, 5], [-2, 24]];
+const modNegRows = MOD_NEG_PAARE.map(([a, b]) => [`${f(a, 0)} mod ${b}`, f(mod(a, b).primary.value as number, 0), f(modTrunc(a, b), 0)]);
+const modFlugStart = 21 * 60 + 40;
+const modFlugDauer = 11 * 60 + 35;
+const modFlug = mod(modFlugStart + modFlugDauer, 1440);
+const modFlugStd = mod(modFlug.primary.value as number, 60);
+const modSchicht = mod(6 - 8, 24);
+const modHeiligabend = (new Date(Date.UTC(2026, 11, 24)).getUTCDay() + 6) % 7; // Montag = 0
+const modHa2027 = mod(modHeiligabend + 365, 7).primary.value as number;
+const modHa2028 = mod(modHa2027 + 366, 7).primary.value as number;
+const modKomma = mod(7.5, 2);
+const modSj2028 = mod(2028, 4);
+const modSj2100 = mod(2100, 400);
+const modSj2000 = mod(2000, 400);
 
 // ==================== Promille ====================
 const pm = (p: number, base: number) => promille({ promille: p, baseVal: base });
@@ -130,6 +240,22 @@ const pmPraemie = (180 / 400000) * 1000;
 const pmProbe = pm(pmPraemie, 400000);
 const pmFehler = pm(5, 10000);
 const pmGefaelle = pm(20, 800);
+const PROMILLE_SCHNELL = [1, 2, 3, 5, 8, 13, 20, 35];
+const pmSchnellRows = PROMILLE_SCHNELL.map((p) => [
+  `${f(p, 0)} ‰`,
+  sec(pm(p, 1000), 'inPct')?.formattedValue as string,
+  f(pm(p, 1000).primary.value as number),
+  f(pm(p, 10000).primary.value as number),
+  f(pm(p, 100000).primary.value as number),
+]);
+const pmEur = (r: CalculationResult | number) => `${formatNumber(typeof r === 'number' ? r : (r.primary.value as number), 2, 2)} €`;
+const pm2von10000 = pm(2, 10000);
+const pm13 = pm(13, 2500);
+const pmGrStWert = 200000;
+const pmGrStWohnen = pm(0.31, pmGrStWert);
+const pmGrStUnbebaut = pm(0.34, pmGrStWert);
+const pmGrStHebesatz = 450;
+const pmGrStJahr = (pmGrStWohnen.primary.value as number) * (pmGrStHebesatz / 100);
 
 // ==================== Bruch ====================
 const br = (n1: number, d1: number, op: string, n2: number, d2: number) => bruch({ num1: n1, den1: d1, op, num2: n2, den2: d2 });
@@ -150,6 +276,43 @@ const brGemischt = br(7, 3, '+', 7, 4);
 const brGanz = br(3, 4, '/', 2, 1);
 const brVergleich = br(5, 8, '-', 3, 5);
 const brVon = br(3, 5, '*', 40, 1);
+// Ergebnis eines Durchgangs als ersten Bruch des nächsten Durchgangs weiterverwenden
+const brParts = (r: CalculationResult): [number, number] => {
+  const [z, nn] = String(r.primary.formattedValue).split(' / ').map(Number);
+  return [z, nn];
+};
+const brWeiter = (r: CalculationResult, op: string, n2: number, d2: number) => {
+  const [z, nn] = brParts(r);
+  return br(z, nn, op, n2, d2);
+};
+const brDez = (r: CalculationResult) => String(sec(r, 'decimal')?.formattedValue);
+const BRUCH_BASIS: Array<[number, number]> = [[1, 2], [1, 3], [1, 4], [2, 3], [3, 4]];
+const brBasisRows = BRUCH_BASIS.map(([z, nn]) => [
+  `**${z}/${nn}**`,
+  brText(br(nn, z, '*', 1, 1)),
+  brText(br(60, 1, '/', z, nn)),
+  brText(br(z, nn, '*', 60, 1)),
+  brText(br(z, nn, '/', 2, 1)),
+  brText(br(z, nn, '+', 1, 2)),
+]);
+const BRUCH_NEGATIV: Array<[string, CalculationResult]> = [
+  ['−1/2 + 1/3', br(-1, 2, '+', 1, 3)],
+  ['1/4 − 2/3', br(1, 4, '-', 2, 3)],
+  ['−3/4 − 1/4', br(-3, 4, '-', 1, 4)],
+  ['−2/3 × 3/4', br(-2, 3, '*', 3, 4)],
+  ['−2/3 × (−3/4)', br(-2, 3, '*', -3, 4)],
+  ['−5/4 ÷ 1/2', br(-5, 4, '/', 1, 2)],
+];
+const brKette1 = br(1, 4, '+', 1, 5);
+const brKette2 = brWeiter(brKette1, '+', 1, 2);
+const brKette3 = brWeiter(brKette2, '+', 2, 1);
+const brPunkt1 = br(2, 3, '*', 3, 4);
+const brPunkt2 = brWeiter(brPunkt1, '+', 1, 2);
+const brKlammer1 = br(1, 2, '+', 2, 3);
+const brKlammer2 = brWeiter(brKlammer1, '*', 3, 4);
+const brAchtzig = br(80, 1, '/', 1, 4);
+const brAchtzigMinus = brWeiter(brAchtzig, '-', 4, 1);
+const brEinDreiviertel = br(7, 4, '/', 2, 1);
 
 // ==================== Quersumme ====================
 const qs = (n: number | string) => quersumme({ num: String(n) });
@@ -181,6 +344,26 @@ const neunerProduktIter = qsIter(neunerA * neunerB);
 const neunerDreher = 9761;
 const qs2026 = qs(2026);
 const qsKomma = qs('-12,75');
+const QS_TEST_ZAHLEN = [1353, 4725, 5643, 8877, 2838, 1001, 123456789];
+const jaNein = (b: boolean) => (b ? 'ja' : 'nein');
+const qsTestRows = QS_TEST_ZAHLEN.map((n) => {
+  const r = qs(n);
+  const summe = r.primary.value as number;
+  const alt = altQs(n);
+  const d3 = sec(r, 'div3')?.formattedValue === 'Ja';
+  const d9 = summe % 9 === 0;
+  const d11 = alt % 11 === 0;
+  if (d3 !== (n % 3 === 0) || d9 !== (n % 9 === 0) || d11 !== (n % 11 === 0)) {
+    throw new Error(`page-content/mathe: Teilbarkeitsregel passt nicht zu ${n}`);
+  }
+  return [f(n, 0), summe, num(r, 'iter'), jaNein(d3), jaNein(d9), f(alt, 0), jaNein(d11)];
+});
+const qs5643 = qs(5643);
+const qs9475 = qs(9475);
+const rest9475 = 9475 % 9;
+const qsStufe = qs(399);
+const qsStufeIter = num(qsStufe, 'iter');
+if (num(qs9475, 'iter') !== rest9475) throw new Error('page-content/mathe: einstellige Quersumme von 9475 ist nicht der Neunerrest');
 
 // ==================== Teiler ====================
 const teilerAnzahl = (n: number) => teiler({ num: n }).primary.value as number;
@@ -198,6 +381,19 @@ for (let n = 1; n < 100; n++) {
 }
 const teiler60 = teiler({ num: 60 });
 const teiler1 = teilerAnzahl(1);
+const teilerListe = (n: number) => (sec(teiler({ num: n }), 'list')?.formattedValue ?? '').split(', ').map(Number);
+const teilerText = (n: number) => teilerListe(n).map((d) => f(d, 0)).join(', ');
+const TEILER_GESUCHT: Array<[number, string]> = [[121, '11²'], [60, '2² · 3 · 5'], [625, '5⁴'], [100, '2² · 5²'], [144, '2⁴ · 3²'], [1000, '2³ · 5³'], [97, '97 (Primzahl)']];
+const teilerGesuchtRows = TEILER_GESUCHT.map(([n, pf]) => [f(n, 0), pf, teilerAnzahl(n), teilerText(n)]);
+// Teilerreichste Zahlen je Bereich (vorab vollständig bis 100.000 geprüft); die Anzahl liefert der Rechner selbst
+const TEILER_REKORD: Array<[number, number[]]> = [[10, [6, 8, 10]], [100, [60, 72, 84, 90, 96]], [1000, [840]], [10000, [7560, 9240]], [100000, [83160, 98280]]];
+const teilerRekordRows = TEILER_REKORD.map(([bis, zahlen]) => [`1 bis ${f(bis, 0)}`, zahlen.map((z) => f(z, 0)).join(', '), teilerAnzahl(zahlen[0])]);
+const teiler15in60 = teilerListe(60).indexOf(15) + 1;
+if (!teilerListe(234).includes(18) || teilerListe(12).includes(24) || teilerListe(12).join() !== '1,2,3,4,6,12') {
+  throw new Error('page-content/mathe: Teiler-Beispiele passen nicht mehr zum Rechner');
+}
+const teilerDrei: number[] = [];
+for (let n = 1; n < 100; n++) if (teilerAnzahl(n) === 3) teilerDrei.push(n);
 
 // ==================== Pythagoras ====================
 const hyp = (a: number, b: number) => calculatePythagoras({ target: 'c', sideA: a, sideB: b }).primary.value as number;
@@ -233,6 +429,22 @@ const pzRows = [25, 50, 75, 90].map((p) => {
 });
 const pzIqr = pzEngine(75) - pzEngine(25);
 const pzAusreisser = pzEngine(90, [10, 25, 40, 55, 70, 185]);
+const pzRang70 = PZ_DATA.filter((x) => x < 70).length / (PZ_DATA.length - 1);
+const pzExcelRows = [
+  ['=QUANTIL.INKL(A1:A6;0,9)', f(pzEngine(90)), 'P = 90'],
+  ['=QUARTILE.INKL(A1:A6;1)', f(pzEngine(25)), 'P = 25'],
+  ['=MEDIAN(A1:A6)', f(pzEngine(50)), 'P = 50'],
+  ['=QUARTILE.INKL(A1:A6;3)', f(pzEngine(75)), 'P = 75'],
+  ['=QUANTILSRANG.INKL(A1:A6;70)', f(pzRang70, 3), `P = ${f(pzRang70 * 100, 0)} ergibt ${f(pzEngine(Math.round(pzRang70 * 100)))}`],
+];
+const pzAnteilBis = (p: number) => (PZ_DATA.filter((x) => x <= pzEngine(p)).length / PZ_DATA.length) * 100;
+const PZ_LADE = [0.8, 0.9, 1.1, 1.2, 1.4, 3.9];
+const pzLadeP50 = pzEngine(50, PZ_LADE);
+const pzLadeP90 = pzEngine(90, PZ_LADE);
+const pzLadeMittel = PZ_LADE.reduce((a, b) => a + b, 0) / PZ_LADE.length;
+const pzLadeSchneller = PZ_LADE.filter((x) => x < pzLadeMittel).length;
+const pzHandPos = 1 + 0.9 * (20 - 1);
+const pzHandWert = 74 + (pzHandPos - Math.floor(pzHandPos)) * (80 - 74);
 
 // ==================== Standardabweichung ====================
 const SD_INPUT = '12; 15; 18; 11; 19; 14; 16';
@@ -246,6 +458,31 @@ const sdSumSq = sdVals.reduce((acc, x) => acc + (x - sdMean) ** 2, 0);
 const sdRows = sdVals.map((x) => [f(x, 0), f(x - sdMean), f((x - sdMean) ** 2)]);
 const sdInnerhalb = sdVals.filter((x) => x >= sdMean - sdS && x <= sdMean + sdS).length;
 const sdKonstant = calculateStandardDeviation({ values: '5; 5; 5; 5' }).primary.value as number;
+const SD_KLASSEN: Array<[string, string]> = [
+  ['Klasse A', '3; 3; 2; 4; 3; 3; 2; 4; 3; 3'],
+  ['Klasse B', '1; 5; 2; 4; 1; 5; 3; 3; 2; 4'],
+];
+const sdKlassen = SD_KLASSEN.map(([name, noten]) => {
+  const r = calculateStandardDeviation({ values: noten });
+  const werte = noten.split(';').map((s) => Number(s.trim()));
+  const verteilung = [1, 2, 3, 4, 5].map((n) => werte.filter((w) => w === n).length).join(' / ');
+  return { name, verteilung, mean: num(r, 'mean'), sigma: num(r, 'popSd'), s: r.primary.value as number };
+});
+const sdKlassenRows = sdKlassen.map((k) => [k.name, k.verteilung, formatNumber(k.mean, 1, 1), f(k.sigma, 2), f(k.s, 2)]);
+const sdKlassenFaktor = sdKlassen[1].sigma / sdKlassen[0].sigma;
+const sdExcelRows = [
+  ['=MITTELWERT(A1:A7)', f(sdMean, 4), 'Mittelwert x̄'],
+  ['=STABW.S(A1:A7)', f(sdS, 4), 'Hauptergebnis s'],
+  ['=VAR.S(A1:A7)', f(sdVarS, 4), 'Varianz s²'],
+  ['=STABW.N(A1:A7)', f(sdSigma, 4), 'σ'],
+  ['=VAR.P(A1:A7)', f(sdSigma ** 2, 4), 'σ zum Quadrat'],
+];
+const sdMitNull = calculateStandardDeviation({ values: `${SD_INPUT}; 0` });
+const sdPendel = calculateStandardDeviation({ values: '2,01; 1,98; 2,03; 2,00; 1,97; 2,02; 1,99; 2,04; 2,00; 1,96' });
+const sdPendelS = sdPendel.primary.value as number;
+const sdPendelFehler = sdPendelS / Math.sqrt(num(sdPendel, 'count'));
+const sdPlus10 = calculateStandardDeviation({ values: SD_INPUT.split(';').map((s) => Number(s) + 10).join('; ') });
+const sdMal10 = calculateStandardDeviation({ values: SD_INPUT.split(';').map((s) => Number(s) * 10).join('; ') });
 
 // ==================== Würfel & Münze ====================
 const augensummen: Array<[number, number]> = [];
@@ -267,6 +504,27 @@ while (1 - (5 / 6) ** wuerfeFuer90 < 0.9) wuerfeFuer90++;
 const pVor90 = (1 - (5 / 6) ** (wuerfeFuer90 - 1)) * 100;
 const pBei90 = (1 - (5 / 6) ** wuerfeFuer90) * 100;
 const p4Wuerfe = wuerfel({ diceCount: 4 }).primary.value as number;
+// Genau k Treffer: Binomialformel aus dem Binomialverteilungs-Rechner (gleiche Datei, Slug leitet hierher weiter)
+const binom = engineOf(EXTRA_BUSINESS_STATISTIK, 'binomialverteilung-rechner');
+const binomDetail = (r: CalculationResult, prefix: string) => r.details?.find((d) => d.label.startsWith(prefix));
+const nUeberK = (n: number, k: number) => {
+  let res = 1;
+  for (let i = 1; i <= k; i++) res = (res * (n - i + 1)) / i;
+  return Math.round(res);
+};
+const muenze6Rows = [0, 1, 2, 3, 4, 5, 6].map((k) => {
+  const m = binom({ trials: 6, prob: 50, successes: k });
+  const w = binom({ trials: 6, prob: 100 / 6, successes: k });
+  return [k, `${nUeberK(6, k)} von 64`, m.primary.formattedValue as string, binomDetail(m, 'Mindestens')?.formattedValue as string, (w.primary.value as number) < 0.1 ? formatPercent(w.primary.value as number, 4) : (w.primary.formattedValue as string)];
+});
+const muenze6k2 = binom({ trials: 6, prob: 50, successes: 2 });
+const muenze6k2Mind = binomDetail(muenze6k2, 'Mindestens')?.formattedValue as string;
+const muenze6k2Hoechst = binomDetail(muenze6k2, 'Höchstens')?.formattedValue as string;
+const muenze6k3 = binom({ trials: 6, prob: 50, successes: 3 }).primary.formattedValue as string;
+// Folgen aus 6 Würfen, in denen irgendwo zweimal Kopf direkt hintereinander steht (Bit 1 = Kopf)
+let folgenMitKK = 0;
+for (let m = 0; m < 64; m++) if ((m & (m >> 1)) !== 0) folgenMitKK++;
+const muenzeHalbRows = [10, 20, 50, 100].map((n) => [n, n / 2, binom({ trials: n, prob: 50, successes: n / 2 }).primary.formattedValue as string]);
 
 // ==================== Ohmsches Gesetz ====================
 const OHM_LEISTUNGEN = [100, 500, 1000, 2300, 3680];
@@ -354,6 +612,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         title: 'kgV ohne Rechner: die Vielfachenliste der größeren Zahl',
         content: `Für kleine Zahlen ist dieser Weg in Klassenarbeiten am schnellsten, hier für 12 und 18:\n\n- Schreiben Sie die Vielfachen der **größeren** Zahl auf: ${multiples18.join(', ')} …\n- Prüfen Sie jedes Vielfache, ob es durch die kleinere Zahl teilbar ist. 18 : 12 geht nicht auf, ${kgv1218} : 12 = ${kgv1218 / 12}.\n- Das erste passende Vielfache ist das kgV: **${kgv1218}**.\n\nEin häufiger Fehler ist das Verwechseln mit dem ggT. Merkhilfe: Das kgV ist nie kleiner als die größere Zahl, der ggT nie größer als die kleinere.`,
       },
+      {
+        title: 'Hauptnenner finden: 5/8 + 7/12 Schritt für Schritt',
+        content: `Beim Addieren und Subtrahieren ungleichnamiger Brüche ist das kgV der Nenner der kleinstmögliche Hauptnenner. So gehen Sie vor:\n\n- **kgV der Nenner bestimmen:** Im Rechner 8 und 12 eingeben, Ergebnis ${hnKgv}.\n- **Erweiterungsfaktoren ablesen:** ${hnKgv} : 8 = ${hnKgv / 8} und ${hnKgv} : 12 = ${hnKgv / 12}.\n- **Jeden Zähler mit seinem Faktor erweitern:** 5/8 = ${5 * (hnKgv / 8)}/${hnKgv} und 7/12 = ${7 * (hnKgv / 12)}/${hnKgv}.\n- **Zähler addieren, Nenner behalten:** ${5 * (hnKgv / 8) + 7 * (hnKgv / 12)}/${hnKgv}. Der Bruchrechner bestätigt ${String(hnSumme.primary.formattedValue).replace(' / ', '/')} als vollständig gekürztes Ergebnis, als gemischte Zahl ${sec(hnSumme, 'mixed')?.formattedValue}.\n\nWer stattdessen einfach 8 · 12 = 96 als Nenner nimmt, rechnet ${5 * 12}/96 + ${7 * 8}/96 = ${5 * 12 + 7 * 8}/96 und muss am Ende noch durch ${ggt(5 * 12 + 7 * 8, 96)} kürzen. Bei drei Brüchen wie 3/8 + 5/6 + 7/9 bestimmen Sie das kgV in zwei Durchgängen: kgV(8, 6) = ${kgv(8, 6)}, danach kgV(${kgv(8, 6)}, 9) = ${hnDreiKgv}. Aus der Aufgabe wird ${hnDreiZaehler.map((z) => `${z}/${hnDreiKgv}`).join(' + ')} = ${String(hnDreiSumme.primary.formattedValue).replace(' / ', '/')}.`,
+      },
+      {
+        title: 'kgV von drei Zahlen: Tabelle mit beiden Rechenschritten',
+        content: `Der Rechner nimmt zwei Zahlen auf. Für eine dritte Zahl geben Sie im zweiten Durchgang das erste Ergebnis zusammen mit der dritten Zahl ein. Welches Paar Sie zuerst nehmen, ändert am Ergebnis nichts.\n\n${table(['Zahlen', '1. Durchgang', '2. Durchgang', 'kgV', 'Produkt a · b · c'], kgvDreiRows)}\n\nIst die dritte Zahl schon ein Teiler des Zwischenergebnisses, bleibt dieses einfach stehen: Bei 12, 15 und 20 liefert der erste Durchgang ${kgv(12, 15)}, und ${kgv(12, 15)} ist bereits durch 20 teilbar. Nur bei 3, 4 und 5, die paarweise teilerfremd sind, stimmt das kgV mit dem Produkt aller drei Zahlen überein.`,
+      },
     ],
     faqs: [
       {
@@ -368,6 +634,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         question: 'Wann fahren zwei Busse mit unterschiedlichem Takt wieder gleichzeitig ab?',
         answer: `Nach dem kgV der beiden Taktzeiten. Fährt Linie A alle 12 Minuten und Linie B alle 20 Minuten, starten beide nach kgV(12, 20) = ${kgvBus} Minuten wieder zur selben Zeit, bei gemeinsamem Start um 8:00 Uhr also um 9:00 Uhr.`,
       },
+      {
+        question: 'Gilt die Formel kgV = a · b : ggT auch für drei Zahlen?',
+        answer: `Nein, sie funktioniert nur für zwei Zahlen. Für 6, 10 und 15 ist der ggT aller drei Zahlen ${ggt61015}; die Formel ergäbe also 6 · 10 · 15 : ${ggt61015} = ${f((6 * 10 * 15) / ggt61015, 0)}. Das tatsächliche kgV ist ${kgv61015}, denn ${kgv61015} : 6 = ${kgv61015 / 6}, ${kgv61015} : 10 = ${kgv61015 / 10} und ${kgv61015} : 15 = ${kgv61015 / 15}. Rechnen Sie bei drei oder mehr Zahlen deshalb paarweise nacheinander oder über die Primfaktoren.`,
+      },
+      {
+        question: 'Welche kleinste Zahl ist durch alle Zahlen von 1 bis 10 teilbar?',
+        answer: `${f(kgvBis10, 0)}. Sie entsteht, wenn Sie das kgV fortlaufend bilden: 2 mit 3, das Ergebnis mit 4 und so weiter bis 10. Nach den Schritten mit 2, 3, 4 bis 10 lauten die Zwischenergebnisse ${kgvKette.map((k) => f(k, 0)).join(', ')}. Bei 6 und bei 10 ändert sich der Wert nicht, weil beide Zahlen schon im vorherigen Zwischenergebnis enthalten sind. In Primfaktoren: ${f(kgvBis10, 0)} = 2³ · 3² · 5 · 7.`,
+      },
     ],
   },
 
@@ -380,6 +654,10 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         title: 'Rechenweg über Primfaktoren am Beispiel 84 und 126',
         content: `- Zerlegen: 84 = 2 · 2 · 3 · 7 und 126 = 2 · 3 · 3 · 7.\n- Gemeinsame Faktoren markieren, jeden nur so oft, wie er in **beiden** Zahlen vorkommt: 2, 3 und 7.\n- Multiplizieren: 2 · 3 · 7 = **${ggt84.primary.value}**.\n\nProbe: 84 : ${ggt84.primary.value} = ${sec(ggt84, 'divA')?.value} und 126 : ${ggt84.primary.value} = ${sec(ggt84, 'divB')?.value}. Weil ${sec(ggt84, 'divA')?.value} und ${sec(ggt84, 'divB')?.value} keinen gemeinsamen Teiler mehr haben, war es tatsächlich der größte. Bleibt nach der Division noch ein gemeinsamer Teiler übrig, wurde ein Faktor übersehen.`,
+      },
+      {
+        title: 'ggT von drei Zahlen: 15, 50, 150 und 49, 72, 182',
+        content: `Der Rechner hat zwei Eingabefelder. Für drei Zahlen rechnen Sie in zwei Durchgängen: erst den ggT der ersten beiden Zahlen, dann geben Sie dieses Ergebnis zusammen mit der dritten Zahl ein. Die Reihenfolge spielt keine Rolle, und sobald ein Zwischenergebnis 1 ist, steht das Endergebnis fest.\n\n${table(['Zahlen', '1. Durchgang', '2. Durchgang', 'ggT', 'Zahlen geteilt durch den ggT'], ggtDreiRows)}\n\n**ggT von 15, 50 und 150 = ${ggt1550150.ergebnis}.** Über Primfaktoren: 15 = 3 · 5, 50 = 2 · 5 · 5, 150 = 2 · 3 · 5 · 5. Nur die 5 steckt in allen drei Zahlen; weil die 15 sie bloß einmal enthält, zählt sie auch nur einmal. Die 3 fehlt in der 50, die 2 fehlt in der 15.\n\n**ggT von 49, 72 und 182 = ${ggt4972182.ergebnis}.** Die drei Zahlen sind zusammen teilerfremd, obwohl je zwei von ihnen durchaus gemeinsame Teiler haben: ggT(49, 182) = ${ggt49182} und ggT(72, 182) = ${ggt72182}. Die Zerlegung zeigt den Grund: 49 = 7 · 7, 72 = 2 · 2 · 2 · 3 · 3, 182 = 2 · 7 · 13. Die 7 fehlt in der 72, die 2 fehlt in der 49. Mit dem euklidischen Algorithmus für 72 und 49:\n\n${euklid7249.map((s) => `- ${s}`).join('\n')}\n\nDer letzte Rest ungleich null ist ${ggt4972182.schritt1}, damit ist schon nach dem ersten Durchgang klar, dass auch der ggT aller drei Zahlen ${ggt4972182.ergebnis} ist.`,
       },
     ],
     faqs: [
@@ -394,6 +672,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Kann der ggT größer sein als die kleinere der beiden Zahlen?',
         answer: `Nein. Höchstens ist er gleich der kleineren Zahl, nämlich dann, wenn sie die größere teilt: ggT(15, 45) = ${ggt1545}.`,
+      },
+      {
+        question: 'Was ist der ggT von 15, 50 und 150?',
+        answer: `${ggt1550150.ergebnis}. Im Rechner zuerst 15 und 50 eingeben (Ergebnis ${ggt1550150.schritt1}), danach ${ggt1550150.schritt1} und 150 (Ergebnis ${ggt1550150.ergebnis}). Probe: 15 : ${ggt1550150.ergebnis} = ${15 / ggt1550150.ergebnis}, 50 : ${ggt1550150.ergebnis} = ${50 / ggt1550150.ergebnis} und 150 : ${ggt1550150.ergebnis} = ${150 / ggt1550150.ergebnis}, und diese drei Quotienten haben außer 1 keinen gemeinsamen Teiler mehr.`,
+      },
+      {
+        question: 'Können drei Zahlen den ggT 1 haben, obwohl zwei von ihnen einen gemeinsamen Teiler haben?',
+        answer: `Ja. 49, 72 und 182 sind ein Beispiel: 49 und 182 teilen sich die ${ggt49182}, 72 und 182 die ${ggt72182}, aber keine Primzahl steckt in allen dreien. Der ggT von 49, 72 und 182 ist deshalb ${ggt4972182.ergebnis}. „Teilerfremd“ für drei Zahlen heißt also nicht automatisch „paarweise teilerfremd“.`,
       },
     ],
   },
@@ -449,6 +735,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         title: 'Welche Note brauche ich noch? Den Zielschnitt rückwärts rechnen',
         content: `Bisher stehen die Noten 2, 3, 2 und 4 fest (Summe ${f(num(avgBisher, 'sum'))}). Nach der fünften Arbeit soll der Schnitt ${f(zielSchnitt, 1)} betragen:\n\n- Benötigte Gesamtsumme: ${f(zielSchnitt, 1)} · 5 = ${f(zielSchnitt * 5, 1)}\n- Fehlende Note: ${f(zielSchnitt * 5, 1)} − ${f(num(avgBisher, 'sum'))} = **${f(fehlendeNote, 1)}**\n- Probe im Rechner mit 2; 3; 2; 4; ${f(fehlendeNote, 1)} ergibt ${avgProbe.primary.formattedValue}.\n\nKommt bei dieser Rechnung ein Wert besser als 1 heraus, ist der Zielschnitt mit einer Arbeit nicht mehr erreichbar.`,
       },
+      {
+        title: 'Gewichteter Durchschnitt: doppelt zählende Noten mehrfach eingeben',
+        content: `Der Rechner kennt keine Gewichte, ganzzahlige Gewichte lassen sich aber nachbilden: Eine Note, die doppelt zählt, geben Sie zweimal ein. Angenommen, Ihre Schule wertet Klassenarbeiten doppelt, und Sie haben die Arbeitsnoten 3 und 4 sowie die mündlichen Noten 1, 2 und 2:\n\n- Ungewichtet (3; 4; 1; 2; 2): **${avgEinfach.primary.formattedValue}**\n- Klassenarbeiten doppelt (3; 3; 4; 4; 1; 2; 2): **${avgDoppelt.primary.formattedValue}**\n\nDasselbe klappt mit ECTS-Punkten, wenn alle Werte Vielfache derselben Zahl sind. Bei Modulen mit 5, 10 und 15 ECTS steht jede Eingabe für 5 Punkte:\n\n${table(['Modul', 'Note', 'ECTS', 'Eingaben im Rechner', 'Note · ECTS'], ectsRows)}\n\nSumme der Produkte: ${f(ECTS_MODULE.reduce((s, [, note, ects]) => s + note * ects, 0), 1)} bei ${ectsSumme} ECTS. Der Rechner liefert für die Eingabe „${ectsListe}“ denselben gewichteten Schnitt von **${avgEcts.primary.formattedValue}**. Ohne Gewichtung käme ${avgEctsOhne.primary.formattedValue} heraus, weil die schwächere Projektarbeit mit 15 ECTS dann nicht stärker zählen würde als ein Modul mit 5 ECTS. Für krumme Gewichte wie 6 oder 8 ECTS ist der Notendurchschnitt-Rechner bequemer.`,
+      },
+      {
+        title: 'Typische Eingabefehler, die den Durchschnitt verfälschen',
+        content: `- **Punkt oder Komma:** Punkte in Dreiergruppen wie in „2.400; 2.600; 3.000“ liest der Rechner als Tausendertrennzeichen, der Durchschnitt ist ${avgTausenderpunkt.primary.formattedValue} (genau wie bei „2400; 2600; 3000“: ${avgOhnePunkt.primary.formattedValue}). Ein Punkt mit anderer Stellenzahl wie in „2.5“ gilt dagegen als Dezimalpunkt. Schreiben Sie Kommazahlen am besten mit Komma („2,5“), dann ist die Eingabe eindeutig.\n- **Prozentwerte direkt mitteln:** Wer am Montag 9 von 10 Kunden erreicht (90 %) und am Dienstag 20 von 40 (50 %), bekommt aus 90 und 50 einen Schnitt von ${quotenMittel.primary.formattedValue} %. Erreicht wurden aber 29 von 50 Kunden, also ${f(quoteGesamt, 0)} %. Quoten mit unterschiedlicher Grundmenge mitteln Sie über die Summen, nicht über die Prozentzahlen.\n- **Fehlende Werte als 0 eintragen:** Fehlt für einen Monat nur die Zahl, gehört keine 0 in die Liste. Mit 1200; 1350; 0; 1280 sinkt der Monatsumsatz im Schnitt auf ${avgMitNull.primary.formattedValue}, ohne den leeren Monat sind es ${avgOhneNull.primary.formattedValue}. Die 0 ist nur richtig, wenn in diesem Monat tatsächlich nichts eingenommen wurde.`,
+      },
     ],
     faqs: [
       {
@@ -458,6 +752,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wie berechnet man den Gesamtdurchschnitt aus zwei Klassendurchschnitten?',
         answer: `Jeden Schnitt mit der Schülerzahl gewichten. Klasse A hat 20 Schüler mit Schnitt 2,0, Klasse B 30 Schüler mit Schnitt 3,0: (20 · 2,0 + 30 · 3,0) : 50 = ${f(klassenSchnitt, 1)}. Der einfache Mittelwert 2,5 wäre falsch, weil Klasse B mehr Schüler hat.`,
+      },
+      {
+        question: 'Kann der Median eine Zahl sein, die in der Liste gar nicht vorkommt?',
+        answer: `Ja, bei einer geraden Anzahl von Werten. Für die Noten 2; 2; 3; 4 stehen 2 und 3 in der Mitte, der Median ist deshalb ${sec(avgMedianNeu, 'median')?.formattedValue}, eine Note, die niemand geschrieben hat. Der Durchschnitt liegt bei ${avgMedianNeu.primary.formattedValue}. Bei einer ungeraden Anzahl ist der Median dagegen immer einer der eingegebenen Werte.`,
+      },
+      {
+        question: 'Wie stark verändert eine einzige neue Note den Durchschnitt?',
+        answer: `Umso weniger, je mehr Noten bereits feststehen. Zwei Schüler haben jeweils einen Schnitt von ${avgAcht.primary.formattedValue}, der eine aus den vier Noten 2; 3; 2; 3, der andere aus acht Noten. Kommt eine 1 hinzu, verbessert sich der erste auf ${avgVierPlus1.primary.formattedValue}, der zweite nur auf ${avgAchtPlus1.primary.formattedValue}. Als Formel: neuer Schnitt = alter Schnitt + (neue Note − alter Schnitt) : (bisherige Anzahl + 1), hier ${avgAcht.primary.formattedValue} + (1 − ${avgAcht.primary.formattedValue}) : 9 ≈ ${f((avgAcht.primary.value as number) + (1 - (avgAcht.primary.value as number)) / (num(avgAcht, 'count') + 1))}.`,
       },
     ],
   },
@@ -472,6 +774,10 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         title: 'Kubikwurzeln schätzen und typische Fehler',
         content: `Für ³√200 suchen Sie die benachbarten Kubikzahlen: 5³ = 125 und 6³ = 216. Das Ergebnis liegt also zwischen 5 und 6, deutlich näher an 6; der Rechner liefert ${f(cb200, 3)}. Ein würfelförmiger Behälter mit 200 Litern (200 dm³) hat damit eine Innenkante von rund ${f(cb200 * 10, 1)} cm.\n\n- Die Kubikwurzel einer Summe ist nicht die Summe der Kubikwurzeln: ³√(8 + 27) = ${f(cbSumme, 3)}, aber ³√8 + ³√27 = 5.\n- Die dritte Wurzel ist nicht ein Drittel der Zahl: ³√27 = 3, 27 : 3 dagegen 9.`,
       },
+      {
+        title: 'Würfelkante aus dem Volumen: Liter, dm³ und die cm³-Falle',
+        content: `Weil 1 Liter genau 1 dm³ ist, liefert die Kubikwurzel aus der Literzahl direkt die Kantenlänge in Dezimetern; mal 10 ergibt Zentimeter:\n\n${table(['Volumen', 'Kante in dm', 'Kante in cm'], kubikLiterRows)}\n\n**Schritt für Schritt: würfelförmiger Behälter für 1.500 Liter**\n\n1. Liter in dm³ übertragen: 1.500 l = 1.500 dm³.\n2. Kubikwurzel ziehen: ³√1.500 = ${f(cbTank, 3)} dm.\n3. In Zentimeter umrechnen: rund ${f(cbTank * 10, 1)} cm Innenkante.\n4. Probe mit dem Rechner: (${f(cbTank, 3)})³ ≈ ${f(cbTankProbe, 0)}. Wandstärke und Deckel kommen beim Außenmaß noch hinzu.\n\nAchtung bei der Zusatzzeile zur Würfelkante: Sie behandelt Ihre Eingabe als cm³. Wer für 1.000 Liter einfach 1.000 eintippt, liest dort ${sec(cbFalle, 'cubeVolume')?.formattedValue} ab – das gilt nur für 1.000 cm³, also einen einzigen Liter. Für 1.000 Liter geben Sie 1.000.000 (cm³) ein oder lesen das Hauptergebnis ${f(cbFalle.primary.value as number, 0)} als Dezimeter.`,
+      },
     ],
     faqs: [
       {
@@ -485,6 +791,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Warum ist die Kubikwurzel aus 0,001 größer als die Zahl selbst?',
         answer: `Bei Zahlen zwischen 0 und 1 vergrößert das Wurzelziehen den Wert: ³√0,001 = ${f(cb(0.001), 4)} und ³√0,125 = ${f(cb(0.125), 4)}. Umgekehrt wird 0,1 durch das Hoch-drei-Nehmen kleiner (0,1³ = 0,001).`,
+      },
+      {
+        question: 'Was ist die Kubikwurzel aus 1.000, 1 Million oder 1 Milliarde?',
+        answer: `Je drei Nullen unter der Wurzel bleibt eine Null im Ergebnis: ³√1.000 = ${f(cb(1000), 0)}, ³√1.000.000 = ${f(cbMillion, 0)} und ³√1.000.000.000 = ${f(cb(1e9), 0)}. Damit lösen Sie auch ³√27.000 = ${f(cb(27000), 0)} oder ³√8.000.000 = ${f(cb(8e6), 0)} im Kopf: Kubikwurzel aus den vorderen Ziffern ziehen, dann die Anzahl der Nullen durch 3 teilen.`,
+      },
+      {
+        question: 'Wie berechnet man den Durchmesser einer Kugel aus ihrem Volumen?',
+        answer: `Stellen Sie V = 4/3 · π · r³ nach dem Radius um: r = ³√(3V : (4π)). Für eine Kugel mit 1 Liter (1.000 cm³) ist 3 · 1.000 : (4π) ≈ ${f(3000 / (4 * Math.PI), 2)}, die Kubikwurzel daraus ${f(cbKugelR, 2)} cm. Der Durchmesser beträgt also rund ${f(2 * cbKugelR, 1)} cm, gut zwei Zentimeter mehr als die Kante eines Ein-Liter-Würfels.`,
       },
     ],
   },
@@ -513,6 +827,21 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         title: 'Beispiele in wissenschaftlicher Schreibweise',
         content: `So gibt der Rechner bekannte Größen aus:\n\n${table(['Größe', 'Zahl', 'Notation'], ZEHNER_BEISPIELE.map(([label, x]) => [label, f(x, x < 1 ? 7 : 1), minus(zp(x))]))}\n\nVor dem Komma der Mantisse steht immer genau eine Ziffer von 1 bis 9. Schreibweisen wie 45 · 10³ sind zwar rechnerisch richtig, aber nicht normiert; korrekt ist 4,5 · 10⁴. Ein negativer Exponent macht die Zahl klein, nicht negativ.`,
       },
+      {
+        title: 'Jenseits von Tera und Piko: die übrigen SI-Vorsätze bis 10³⁰',
+        content: `${table(['Zehnerpotenz', 'Vorsatz (Zeichen)', 'Zahlwort', 'Kehrwert', 'Vorsatz (Zeichen)'], [
+          ['10¹⁵', 'Peta (P)', 'Billiarde', '10⁻¹⁵', 'Femto (f)'],
+          ['10¹⁸', 'Exa (E)', 'Trillion', '10⁻¹⁸', 'Atto (a)'],
+          ['10²¹', 'Zetta (Z)', 'Trilliarde', '10⁻²¹', 'Zepto (z)'],
+          ['10²⁴', 'Yotta (Y)', 'Quadrillion', '10⁻²⁴', 'Yokto (y)'],
+          ['10²⁷', 'Ronna (R)', 'Quadrilliarde', '10⁻²⁷', 'Ronto (r)'],
+          ['10³⁰', 'Quetta (Q)', 'Quintillion', '10⁻³⁰', 'Quekto (q)'],
+        ])}\n\nRonna, Quetta, Ronto und Quekto gibt es erst seit November 2022 (27. Generalkonferenz für Maß und Gewicht, Resolution 3); damit hat das SI 24 Vorsätze.\n\n**Drei typische Fehler bei Vorsätzen:**\n\n- **Groß- und Kleinschreibung verwechseln:** m ist Milli (10⁻³), M ist Mega (10⁶). Zwischen 1 mW und 1 MW liegt der Faktor 10⁹.\n- **Vorsätze stapeln:** „Mikrokilogramm“ gibt es nicht. Bei der Masse hängt der Vorsatz am Gramm: 10⁻⁶ kg = 10⁻³ g = 1 mg.\n- **Vorsatz und Exponent doppelt zählen:** 3 km² sind 3 · (10³ m)² = 3 · 10⁶ m², nicht 3 · 10³ m². Der Exponent der Einheit gilt auch für den Vorsatz.`,
+      },
+      {
+        title: 'Umrechnen mit Zehnerpotenzen: 576 Nanogramm und 1e+40 Sekunden',
+        content: `**576 Nanogramm in Gramm:**\n\n1. Nano bedeutet 10⁻⁹: 576 ng = 576 · 10⁻⁹ g.\n2. Die 576 normieren – der Rechner liefert ${zpMin(NG_WERT)}, also Mantisse ${sec(ngNorm, 'mantissa')?.formattedValue} und Exponent ${num(ngNorm, 'exponent')}.\n3. Exponenten addieren: ${num(ngNorm, 'exponent')} + (−9) = ${f(num(ngNorm, 'exponent') - 9, 0)}. Ergebnis: 576 ng = ${zpMin(NG_WERT * 1e-9)} g.\n\n${table(['576 ng in', 'Faktor gegenüber ng', 'Dezimalzahl', 'Notation (Rechner)'], NG_ZEILEN.map(([einheit, faktor, x]) => [einheit, faktor, f(x, 14), zpMin(x)]))}\n\n**10⁴⁰ Sekunden in Stunden:** Eine Stunde hat 3.600 s = 3,6 · 10³ s. Geteilt wird die Mantisse, die Exponenten werden subtrahiert: 10⁴⁰ : (3,6 · 10³) = ${f(sekStundenRoh, 4)} · 10³⁷. Die Mantisse ist kleiner als 1, also das Komma eine Stelle nach rechts und den Exponenten um 1 senken: **${zpMin(sekStunden)} Stunden**. Das sind ${zpMin(sekTage)} Tage oder ${zpMin(sekJahre)} Jahre (Jahr zu 365,25 Tagen).\n\nIn das Eingabefeld dieses Rechners können Sie die E-Schreibweise am Computer direkt eintippen, etwa 1e40 oder 576e-9. Fehlt auf der Handytastatur das „e“, geben Sie die Zahl ausgeschrieben ein.`,
+      },
     ],
     faqs: [
       {
@@ -526,6 +855,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wie schreibt man 3,2 · 10⁻⁴ als normale Dezimalzahl?',
         answer: `Verschieben Sie das Komma um 4 Stellen nach links und füllen Sie mit Nullen auf: 0,00032. Umgekehrt gibt der Rechner für 0,00032 die Notation ${minus(zp(0.00032))} aus.`,
+      },
+      {
+        question: 'Was ist 10⁻⁶ und wie schreibt man es als Zahl?',
+        answer: `10⁻⁶ ist 1 : 1.000.000 = 0,000001, also ein Millionstel; der Vorsatz dafür heißt Mikro (µ). Der Rechner zeigt für 0,000001 die Notation ${zpMin(0.000001)}. Beispiele: 1 µm = 10⁻⁶ m = 0,001 mm, und 1 mg = 10⁻⁶ kg.`,
+      },
+      {
+        question: 'Wie teilt man Zahlen in wissenschaftlicher Schreibweise?',
+        answer: `Mantissen teilen, Exponenten subtrahieren: (6 · 10⁹) : (3 · 10⁵) = 2 · 10⁹⁻⁵ = 2 · 10⁴. Kommt eine Mantisse unter 1 heraus, wird nachnormiert: (1,2 · 10⁸) : (4 · 10³) = 0,3 · 10⁵ = ${zpMin(zpDivision)}.`,
       },
     ],
   },
@@ -546,6 +883,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         title: 'Negative Zahlen: warum −7 mod 3 hier 2 ergibt',
         content: `Der Rechner folgt der mathematischen Konvention, dass der Rest nie negativ ist (0 ≤ r < b). Für −7 und 3 ergibt sich die Zerlegung ${minus(String(sec(modNeg, 'decomp')?.formattedValue))}, also Rest **${modNeg.primary.value}**.\n\nProgrammiersprachen rechnen hier unterschiedlich: In JavaScript, Java und C liefert -7 % 3 den Wert −1, weil dort zur Null hin gerundet wird. Python (-7 % 3) und Excel (=REST(-7;3)) geben wie dieser Rechner 2 aus. Wer Code prüft, sollte deshalb wissen, welche Variante die Sprache verwendet.`,
       },
+      {
+        title: 'Vergleichstabelle: negativer Dividend in Excel, Python und JavaScript',
+        content: `${table(['Aufgabe', 'Dieser Rechner, Excel REST, Python %', 'JavaScript, Java, C, C# %'], modNegRows)}\n\nDie mittlere Spalte rundet den Quotienten ab (Excel: =REST(a;b) = a − b · GANZZAHL(a/b)), die rechte kürzt ihn zur Null hin. Gleich sind beide Varianten nur, wenn der Rest 0 ist oder Dividend und Divisor dasselbe Vorzeichen haben.\n\nIn JavaScript oder Java erhalten Sie das Ergebnis der mittleren Spalte mit ((a % b) + b) % b – genau diese Formel steckt auch in diesem Rechner. Bei negativem Divisor übernimmt Excel dessen Vorzeichen: =REST(7;−3) ergibt −2.`,
+      },
+      {
+        title: 'Uhrzeit und Wochentag Schritt für Schritt: mod 1.440, mod 24 und mod 7',
+        content: `**Ankunftszeit eines Nachtflugs:** Abflug 21:40 Uhr, Flugdauer 11 h 35 min.\n\n1. Abflug in Minuten seit Mitternacht: 21 · 60 + 40 = ${f(modFlugStart, 0)}.\n2. Flugdauer addieren: ${f(modFlugStart, 0)} + ${modFlugDauer} = ${f(modFlugStart + modFlugDauer, 0)} Minuten.\n3. Ein Tag hat 1.440 Minuten: ${f(modFlugStart + modFlugDauer, 0)} mod 1.440 = ${modFlug.primary.value}, Quotient ${num(modFlug, 'quotient')} – also am Folgetag.\n4. ${modFlug.primary.value} mod 60 = ${modFlugStd.primary.value} bei Quotient ${num(modFlugStd, 'quotient')}: Ankunft ${num(modFlugStd, 'quotient')}:${String(modFlugStd.primary.value).padStart(2, '0')} Uhr in der Zeit des Abflugorts. Eine Zeitverschiebung rechnen Sie danach dazu.\n\n**Rückwärts rechnen:** Eine Achtstundenschicht endet um 6 Uhr. Beginn: (6 − 8) mod 24 = −2 mod 24 = **${modSchicht.primary.value} Uhr** am Vortag. Hier zahlt sich der nicht negative Rest aus; JavaScript würde −2 liefern.\n\n**Wochentag im Folgejahr:** Der 24.12.2026 ist ein ${WOCHENTAGE[modHeiligabend]}. Bis zum 24.12.2027 vergehen 365 Tage, und 365 mod 7 = ${mod(365, 7).primary.value}: Heiligabend 2027 fällt auf einen ${WOCHENTAGE[modHa2027]}. Bis 2028 liegt der 29. Februar dazwischen, 366 mod 7 = ${mod(366, 7).primary.value}, also ${WOCHENTAGE[modHa2028]}.`,
+      },
     ],
     faqs: [
       {
@@ -559,6 +904,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Was ergibt a mod b, wenn a kleiner als b ist?',
         answer: `Dann ist der Rest die Zahl a selbst, weil b gar nicht hineinpasst: 5 mod 8 = ${modKlein.primary.value} bei einem Quotienten von ${num(modKlein, 'quotient')}.`,
+      },
+      {
+        question: 'Kann man Modulo auch mit Kommazahlen rechnen?',
+        answer: `Mathematisch ja: 7,5 mod 2 = 1,5, denn 7,5 = 3 · 2 + 1,5. Excel rechnet so, =REST(7,5;2) ergibt 1,5. Dieser Rechner ist für ganze Zahlen gebaut und nutzt nur den ganzzahligen Teil der Eingabe; für 7,5 und 2 zeigt er deshalb Rest ${modKomma.primary.value}. Kommazahlen rechnen Sie mit a − b · GANZZAHL(a/b) von Hand: 7,5 − 2 · 3 = 1,5.`,
+      },
+      {
+        question: 'Wie prüft man mit Modulo, ob ein Jahr ein Schaltjahr ist?',
+        answer: `Im gregorianischen Kalender gilt: Jahr mod 4 = 0 bedeutet Schaltjahr, außer bei Jahr mod 100 = 0 – dann nur, wenn auch Jahr mod 400 = 0 ist. 2028 mod 4 = ${modSj2028.primary.value}, also Schaltjahr. 2100 ist zwar durch 100 teilbar, aber 2100 mod 400 = ${modSj2100.primary.value}: kein Schaltjahr. 2000 mod 400 = ${modSj2000.primary.value}, deshalb hatte 2000 einen 29. Februar.`,
       },
     ],
     workedExamples: [
@@ -584,8 +937,24 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         title: 'Promillesatz aus Betrag und Grundwert zurückrechnen',
         content: `Kennen Sie nur den Betrag und den Grundwert, teilen Sie beide und multiplizieren mit 1.000. Beispiel: Ein Jahresbeitrag von 180 € bei einer Versicherungssumme von 400.000 € entspricht 180 : 400.000 · 1.000 = **${f(pmPraemie)} ‰**. Die Probe im Rechner mit ${f(pmPraemie)} ‰ von 400.000 ergibt wieder ${f(pmProbe.primary.value as number)} €.\n\nDer häufigste Fehler ist ein vertauschtes Zeichen: 5 % von 10.000 € sind 500 €, 5 ‰ nur ${f(pmFehler.primary.value as number, 0)} €. Wer ‰ und % verwechselt, liegt immer genau um den Faktor 10 daneben.`,
       },
+      {
+        title: 'Schnelltabelle: Promille von 1.000, 10.000 und 100.000',
+        content: `Jede Zeile beantwortet eine Frage wie „2 Promille von 10.000“ oder „13 Promille in Prozent“ direkt. Für einen zehnmal größeren Grundwert verschieben Sie das Komma im Ergebnis um eine Stelle nach rechts.\n\n${table(['Promille', 'Prozent', 'von 1.000', 'von 10.000', 'von 100.000'], pmSchnellRows)}\n\nDie letzte Zeile kennen Käufer von Immobilien: § 11 Abs. 1 GrEStG nennt für die Grunderwerbsteuer 3,5 %, also 35 ‰. Die Bundesländer dürfen allerdings eigene Sätze festlegen, maßgeblich ist der Satz des Landes, in dem das Grundstück liegt.\n\nSuchen Sie den Alkoholgehalt im Blut, ist dieser Rechner der falsche: Die Blutalkoholkonzentration schätzt der [Promillerechner nach Widmark](/rechner/promillerechner-widmark/) aus Getränken, Körpergewicht und Zeit.`,
+      },
+      {
+        title: 'Grundsteuer: der Messbetrag in Promille, Schritt für Schritt',
+        content: `Bei der Grundsteuer steht der Promillesatz direkt im Gesetz. § 15 Abs. 1 GrStG legt im Bundesmodell **0,31 ‰** für bebaute Wohngrundstücke und **0,34 ‰** für unbebaute Grundstücke fest. Rechenweg für einen Grundsteuerwert von ${f(pmGrStWert, 0)} € laut Bescheid des Finanzamts:\n\n- **Schritt 1:** Promillewert 0,31 und Grundwert ${f(pmGrStWert, 0)} eingeben. Der Rechner liefert den Messbetrag von **${pmEur(pmGrStWohnen)}** (Dezimalfaktor ${f(num(pmGrStWohnen, 'decimal'), 5)}).\n- **Schritt 2:** Den Messbetrag mit dem Hebesatz der Gemeinde multiplizieren. Bei einem Beispiel-Hebesatz von ${pmGrStHebesatz} % sind das ${pmEur(pmGrStWohnen)} · ${f(pmGrStHebesatz / 100, 1)} = **${pmEur(pmGrStJahr)} Grundsteuer im Jahr**.\n- **Zum Vergleich:** Als unbebautes Grundstück ergäben 0,34 ‰ einen Messbetrag von ${pmEur(pmGrStUnbebaut)}.\n\nMehrere Länder haben eigene Grundsteuergesetze mit anderen Rechenwegen. Steht der Messbetrag bereits im Grundsteuermessbescheid, rechnen Sie direkt mit ihm weiter; Hebesatz und Ermäßigungen berücksichtigt der [Grundsteuer-Rechner](/rechner/grundsteuer-reform-rechner/).`,
+      },
     ],
     faqs: [
+      {
+        question: 'Wie viel sind 2 Promille von 10.000?',
+        answer: `${f(pm2von10000.primary.value as number, 0)}. Der Rechenweg: 10.000 : 1.000 = 10, mal 2 ergibt ${f(pm2von10000.primary.value as number, 0)}. Als Prozentsatz sind 2 ‰ gleich ${f(num(pm2von10000, 'inPct'), 1)} %, als Dezimalfaktor ${f(num(pm2von10000, 'decimal'), 3)}. Bei 10.000 € sind es also ${pmEur(pm2von10000)}, bei 10.000 m² genau ${f(pm2von10000.primary.value as number, 0)} m².`,
+      },
+      {
+        question: 'Wie viel Prozent sind 13 Promille?',
+        answer: `${f(num(pm13, 'inPct'), 1)} %, denn Promille geteilt durch 10 ergibt Prozent. Als Dezimalzahl sind 13 ‰ gleich ${f(num(pm13, 'decimal'), 3)}. Auf 2.500 € angewandt ergeben 13 ‰ einen Betrag von ${pmEur(pm13)}, genau so viel wie ${f(num(pm13, 'inPct'), 1)} % von 2.500 €.`,
+      },
       {
         question: 'Wie rechnet man Prozent in Promille um?',
         answer: 'Mit 10 multiplizieren: 2,5 % = 25 ‰ und 0,3 % = 3 ‰. In die Gegenrichtung teilen Sie durch 10, etwa 0,8 ‰ = 0,08 %.',
@@ -611,6 +980,22 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         title: 'Gemischte Zahlen und ganze Zahlen eingeben',
         content: `Der Rechner arbeitet mit Zähler und Nenner. Gemischte Zahlen wandeln Sie vorher um: Ganze mal Nenner plus Zähler. Aus 2 1/3 wird (2 · 3 + 1)/3 = 7/3, aus 1 3/4 wird 7/4. Die Aufgabe 2 1/3 + 1 3/4 geben Sie also als 7/3 + 7/4 ein und erhalten ${brText(brGemischt)}.\n\nGanze Zahlen schreiben Sie mit Nenner 1 (3 = 3/1). Negative Brüche entstehen, indem Sie das Minuszeichen in den Zähler setzen.`,
       },
+      {
+        title: 'Mit 1/2, 1/3, 1/4 und 2/3 rechnen: Kehrwert, Teilen, Anteil',
+        content: `Die meisten Aufgaben mit diesen Brüchen sind eine von fünf Rechnungen. Alle Werte stammen aus dem Rechner, als Beispielzahl dient 60:\n\n${table(['Bruch', 'Kehrwert', '60 ÷ Bruch', 'Bruch von 60', 'Bruch ÷ 2', 'Bruch + 1/2'], brBasisRows)}\n\n- **Kehrwert:** Zähler und Nenner tauschen. Im Rechner: Nenner als Zähler eingeben, mal 1/1.\n- **Durch einen Bruch teilen** heißt mit dem Kehrwert malnehmen: Wer 60 durch 1/4 teilt, fragt „wie oft passt ein Viertel in 60?“, und das ist 60 · 4. Das Ergebnis wird größer, nicht kleiner.\n- **„Bruch von“ bedeutet mal:** 2/3 von 60 ist 2/3 × 60/1.\n- **Halbieren:** Den Nenner verdoppeln (3/4 ÷ 2 = 3/8). Ist der Zähler gerade wie bei 2/3, geht es auch kürzer über den Zähler: 2/3 ÷ 2 = 1/3.`,
+      },
+      {
+        title: 'Negative Brüche: das Minuszeichen davor',
+        content: `Ein Minus vor dem Bruch gehört zum ganzen Bruch: −1/2 = (−1)/2 = 1/(−2). Im Rechner tippen Sie es in das Zählerfeld, also −1 als Zähler und 2 als Nenner. Ein Minus im Nenner rechnet der Rechner ebenfalls richtig um: Das Ergebnis zeigt das Vorzeichen immer im Zähler, auch beim Teilen durch einen negativen Bruch.\n\n${table(['Aufgabe', 'Ergebnis des Rechners'], BRUCH_NEGATIV.map(([aufgabe, r]) => [aufgabe, minus(brText(r))]))}\n\nEs gelten die Vorzeichenregeln wie bei ganzen Zahlen: minus mal minus ergibt plus, minus mal plus ergibt minus. Bei negativen gemischten Zahlen bezieht sich das Minus auf beide Teile: −2 1/2 bedeutet −(2 + 1/2) = −5/2 und nicht −2 + 1/2.`,
+      },
+      {
+        title: 'Drei oder mehr Brüche, mal und plus gemischt',
+        content: `Der Rechner verknüpft zwei Brüche pro Durchgang. Bei längeren Aufgaben übernehmen Sie das Ergebnis als ersten Bruch der nächsten Rechnung.\n\n**Beispiel 1/4 + 1/5 + 1/2 + 2:**\n\n${table(['Durchgang', 'Eingabe', 'Ergebnis'], [
+          ['1', '1/4 + 1/5', brText(brKette1)],
+          ['2', `${brText(brKette1)} + 1/2`, brText(brKette2)],
+          ['3', `${brText(brKette2)} + 2/1`, `${brText(brKette3)} (${brDez(brKette3)})`],
+        ])}\n\n**Punkt vor Strich gilt auch bei Brüchen.** In 1/2 + 2/3 × 3/4 rechnen Sie zuerst 2/3 × 3/4 = ${brText(brPunkt1)}, dann 1/2 + ${brText(brPunkt1)} = ${brText(brPunkt2)}. Wer stur von links nach rechts tippt, rechnet in Wahrheit (1/2 + 2/3) × 3/4 und erhält ${brText(brKlammer2)}, ein anderes Ergebnis. Bei Klammern rechnen Sie die Klammer zuerst und verwenden ihr Ergebnis weiter.`,
+      },
     ],
     faqs: [
       {
@@ -625,6 +1010,18 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         question: 'Wie berechnet man einen Bruchteil von einer Zahl, etwa 3/5 von 40?',
         answer: `Der Bruch wird mit der Zahl multipliziert: 3/5 × 40/1 = ${brText(brVon)}. Kurz gerechnet: 40 : 5 = 8, dann 8 · 3 = 24.`,
       },
+      {
+        question: 'Was ist 1 3/4 durch 2?',
+        answer: `${brText(brEinDreiviertel)}, als Dezimalzahl ${brDez(brEinDreiviertel)}. Zuerst die gemischte Zahl umwandeln: 1 3/4 = (1 · 4 + 3)/4 = 7/4. Dann durch 2/1 teilen, also mit 1/2 malnehmen: 7/4 × 1/2 = 7/8. Im Rechner: Zähler 7, Nenner 4, ÷, Zähler 2, Nenner 1.`,
+      },
+      {
+        question: 'Dividiere 80 durch 1/4 und subtrahiere 4: Was kommt heraus?',
+        answer: `${brText(brAchtzigMinus)}. Schritt 1: 80 ÷ 1/4 = 80 × 4 = ${brText(brAchtzig)}. Schritt 2: ${brText(brAchtzig)} − 4 = ${brText(brAchtzigMinus)}. Der häufige Fehler ist 80 · 1/4 = 20 zu rechnen; das wäre „ein Viertel von 80“, nicht „80 geteilt durch ein Viertel“.`,
+      },
+      {
+        question: 'Wie viel ist 1/4 + 1/5 + 1/2 + 2?',
+        answer: `${brText(brKette3)}, dezimal ${brDez(brKette3)}. Der Hauptnenner von 4, 5 und 2 ist 20: 5/20 + 4/20 + 10/20 = 19/20, dazu 2 = 40/20 ergibt 59/20.`,
+      },
     ],
   },
 
@@ -637,6 +1034,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         title: 'Neunerprobe: Multiplikationen mit der Quersumme kontrollieren',
         content: `Prüfen wir 347 · 28 = ${f(neunerProdukt, 0)}:\n\n- Einstellige Quersumme von 347: ${neunerA}, von 28: ${neunerB}.\n- Diese multiplizieren: ${neunerA} · ${neunerB} = ${neunerA * neunerB}, einstellig ${neunerProduktIter}.\n- Einstellige Quersumme des Ergebnisses ${f(neunerProdukt, 0)}: ${neunerErgebnis}. Beide Werte stimmen überein, die Probe ist bestanden.\n\nDie Neunerprobe hat eine Lücke: Ein Zahlendreher fällt nicht auf. Auch das falsche Ergebnis ${f(neunerDreher, 0)} liefert die einstellige Quersumme ${qsIter(neunerDreher)} und würde die Probe bestehen.`,
+      },
+      {
+        title: 'Prüftabelle: durch 3, 9 und 11 teilbar?',
+        content: `Quersumme, einstellige Quersumme und das Urteil zur 3 stammen aus dem Rechner, die Spalte zur 9 folgt aus derselben Quersumme. Die alternierende Quersumme für die 11 ist von rechts gerechnet. Jede Zeile ist zusätzlich durch echtes Teilen kontrolliert.\n\n${table(['Zahl', 'Quersumme', 'einstellig', 'durch 3', 'durch 9', 'alternierend', 'durch 11'], qsTestRows)}\n\nIst eine Zahl wie 5.643 durch 9 und durch 11 teilbar, ist sie auch durch 99 teilbar: 5.643 : 99 = ${f(5643 / 99, 0)}. Die letzte Zeile zeigt, dass die Regeln bei beliebig langen Zahlen funktionieren; der Rechner liest die Eingabe als Ziffernfolge, sodass auch Zahlen mit 20 oder mehr Stellen keine Rundungsfehler bekommen.`,
+      },
+      {
+        title: 'Typische Fehler bei den Quersummenregeln',
+        content: `- **Durch 3 heißt nicht durch 9:** 1.353 hat die Quersumme ${qs(1353).primary.value}. Das reicht für die 3 (1.353 : 3 = ${f(1353 / 3, 0)}), aber nicht für die 9.\n- **Die normale Quersumme hilft bei der 11 nicht:** 8.877 hat die Quersumme ${qs(8877).primary.value} und ist trotzdem durch 11 teilbar (8.877 : 11 = ${f(8877 / 11, 0)}). Entscheidend ist die alternierende Quersumme 7 − 7 + 8 − 8 = ${f(altQs(8877), 0)}.\n- **Einstellige Quersumme richtig lesen:** Bei 399 ergibt sich ${qsStufe.primary.value}, einstellig ${qsStufeIter}. Durch 9 teilbar ist eine Zahl nur bei der einstelligen Quersumme 9, durch 3 bei 3, 6 oder 9. 399 ist also durch 3 teilbar (${f(399 / 3, 0)}), nicht durch 9.\n- **Zusammengesetzte Teiler brauchen zwei Regeln:** 4.725 ist mit der Quersumme ${qs(4725).primary.value} durch 9 teilbar, endet aber auf 5 und ist ungerade, also weder durch 6 noch durch 18 teilbar.\n- **Beim Kürzen zuerst die 3 prüfen:** Der Bruch 1.353/4.725 lässt sich durch 3 kürzen, weil beide Quersummen (${qs(1353).primary.value} und ${qs(4725).primary.value}) durch 3 teilbar sind. Es entsteht ${f(1353 / 3, 0)}/${f(4725 / 3, 0)}; der Zähler hat nun die Quersumme ${qs(1353 / 3).primary.value}, ein weiterer Faktor 3 steckt nicht mehr darin.`,
       },
     ],
     faqs: [
@@ -652,6 +1057,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         question: 'Was macht der Rechner mit Komma oder Minuszeichen?',
         answer: `Er wertet nur die Ziffern aus und ignoriert alle anderen Zeichen. Für −12,75 rechnet er 1 + 2 + 7 + 5 = ${qsKomma.primary.value}. Für Teilbarkeitsregeln sind ohnehin nur ganze Zahlen sinnvoll.`,
       },
+      {
+        question: 'Warum funktioniert die Quersummenregel für 3 und 9?',
+        answer: `Weil 10, 100 und 1.000 jeweils um 1 größer sind als ein Vielfaches von 9 (9, 99, 999). So lässt sich 5.643 = 5 · 1.000 + 6 · 100 + 4 · 10 + 3 als (5 · 999 + 6 · 99 + 4 · 9) + (5 + 6 + 4 + 3) schreiben. Die erste Klammer ist immer durch 9 und damit auch durch 3 teilbar, über die Teilbarkeit entscheidet also nur die zweite, die Quersumme ${qs5643.primary.value}. Bei der 11 wirkt dasselbe Prinzip mit wechselnden Vorzeichen, weil 10 um 1 kleiner ist als 11.`,
+      },
+      {
+        question: 'Was verrät die einstellige Quersumme über den Rest beim Teilen durch 9?',
+        answer: `Sie ist genau dieser Rest, nur erscheint der Rest 0 als 9. Für 9.475 liefert der Rechner die einstellige Quersumme ${num(qs9475, 'iter')}, und tatsächlich ergibt 9.475 : 9 = ${f(Math.floor(9475 / 9), 0)} Rest ${rest9475}. Zeigt der Rechner 9 an, geht die Division ohne Rest auf.`,
+      },
     ],
   },
 
@@ -664,6 +1077,18 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         title: 'Die Teileranzahl aus der Primfaktorzerlegung ablesen',
         content: `Schreiben Sie die Zahl als Produkt von Primzahlpotenzen, erhöhen Sie jeden Exponenten um 1 und multiplizieren Sie:\n\n- 360 = 2³ · 3² · 5¹ → (3 + 1) · (2 + 1) · (1 + 1) = 24 Teiler, der Rechner zählt ${teilerAnzahl(360)}.\n- 72 = 2³ · 3² → 4 · 3 = 12 Teiler, der Rechner zählt ${teilerAnzahl(72)}.\n- 36 = 2² · 3² → 3 · 3 = 9 Teiler, der Rechner zählt ${teilerAnzahl(36)}.\n\nAn der 36 sieht man eine Besonderheit: Nur Quadratzahlen haben eine ungerade Teileranzahl, weil bei ihnen ein Teilerpaar aus zwei gleichen Zahlen besteht (6 · 6).`,
+      },
+      {
+        title: 'Wie viele Teiler haben 121, 60 und 625?',
+        content: `Diese Zahlen werden besonders oft nachgeschlagen. Anzahl und Teilermenge stammen direkt aus dem Rechner:\n\n${table(['Zahl', 'Primfaktorzerlegung', 'Anzahl der Teiler', 'Alle Teiler'], teilerGesuchtRows)}\n\n**121** ist das Quadrat der Primzahl 11 und kommt deshalb nur auf ${teilerAnzahl(121)} Teiler. **625** = 5⁴ ist eine reine Primzahlpotenz: Exponent plus 1 ergibt 4 + 1 = ${teilerAnzahl(625)} Teiler, und alle davon sind Fünferpotenzen. **60** erreicht dagegen ${teilerAnzahl(60)} Teiler, obwohl 625 mehr als zehnmal so groß ist. Drei verschiedene Primfaktoren lassen sich eben viel öfter kombinieren als ein einziger Primfaktor mit hohem Exponenten.`,
+      },
+      {
+        title: 'Die teilerreichsten Zahlen bis 100.000',
+        content: `Welche Zahl hat in einem Bereich die meisten Teiler? Wir haben alle Zahlen bis 100.000 durchgezählt, die Teileranzahl in der Tabelle liefert der Rechner:\n\n${table(['Bereich', 'Zahl(en) mit den meisten Teilern', 'Anzahl der Teiler'], teilerRekordRows)}\n\nAb 1.000 verdoppelt sich der Höchstwert mit jeder Zehnerstufe: ${teilerRekordRows.slice(2).map((r) => r[2]).join(', ')}. Die Spitzenreiter bestehen aus den kleinsten Primzahlen, und die Exponenten werden nach hinten kleiner: 840 = 2³ · 3 · 5 · 7, 83.160 = 2³ · 3³ · 5 · 7 · 11. Wer für Stückelungen, Raster oder Gruppeneinteilungen eine gut teilbare Zahl sucht, fährt mit solchen Produkten besser als mit runden Zehnerzahlen: 1.000 hat ${teilerAnzahl(1000)} Teiler, das kleinere 840 schon ${teilerAnzahl(840)}.`,
+      },
+      {
+        title: 'Ist eine Zahl Teiler einer anderen? Vorgehen und typische Fehler',
+        content: `Ob d ein Teiler von n ist, entscheidet allein der Rest der Division:\n\n1. **Teilen:** 234 : 18 = 13 Rest 0, also ist 18 ein Teiler von 234. Der Rechner führt die 18 in der Teilermenge von 234.\n2. **Gegenprobe:** 18 · 13 = 234. Damit ist 234 zugleich ein Vielfaches von 18 und von 13.\n3. **Ohne Division über Primfaktoren:** 18 = 2 · 3² steckt vollständig in 234 = 2 · 3² · 13.\n\nTypische Fehler:\n\n- **Richtung vertauscht:** „18 teilt 234“ heißt, dass 234 das Vielfache ist. Umgekehrt ist 234 natürlich kein Teiler von 18.\n- **Zwei Teiler einfach multipliziert:** 12 ist durch 4 und durch 6 teilbar, aber nicht durch 24, die Teilermenge lautet nur ${teilerText(12)}. Sicher funktioniert das Multiplizieren nur bei teilerfremden Teilern wie 3 und 5, die zusammen 15 ergeben.\n- **1 und die Zahl selbst vergessen:** Wer bei 121 nur die 11 notiert, zählt einen Teiler statt ${teilerAnzahl(121)}.\n- **Wurzel doppelt gezählt:** Bei 144 = 12 · 12 ist die 12 nur ein einziger Teiler. Richtig sind ${teilerAnzahl(144)} Teiler, nicht 16.`,
       },
     ],
     faqs: [
@@ -678,6 +1103,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Welche Zahlen unter 100 haben die meisten Teiler?',
         answer: `${maxTeilerZahlen.slice(0, -1).join(', ')} und ${maxTeilerZahlen[maxTeilerZahlen.length - 1]} haben je ${maxTeiler} Teiler, mehr erreicht keine Zahl unter 100. Bei 60 sind es ${sec(teiler60, 'list')?.formattedValue}.`,
+      },
+      {
+        question: 'Ist 15 ein Teiler von 60?',
+        answer: `Ja. 60 : 15 = 4 ohne Rest, 15 und 4 bilden also ein Teilerpaar von 60. In der Teilermenge von 60 steht die 15 an ${teiler15in60}. Stelle von ${teilerAnzahl(60)}. Ohne Division sieht man es an den Primfaktoren: 15 = 3 · 5, und sowohl die 3 als auch die 5 stecken in 60 = 2² · 3 · 5.`,
+      },
+      {
+        question: 'Welche Zahlen haben genau drei Teiler?',
+        answer: `Ausschließlich Quadrate von Primzahlen. Unter 100 sind das ${teilerDrei.slice(0, -1).join(', ')} und ${teilerDrei[teilerDrei.length - 1]}, danach folgen 121 und 169. Bei 121 lauten die drei Teiler ${teilerText(121)}: Die 11 ist mit sich selbst gepaart, das zweite Paar ist 1 · 121. Mit einem zweiten, anderen Primfaktor kämen sofort mindestens zwei Teiler hinzu.`,
       },
     ],
   },
@@ -731,6 +1164,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         title: 'Quartile, Median und Dezile sind besondere Perzentile',
         content: `- P25 ist das untere Quartil (Q1), P50 der Median, P75 das obere Quartil (Q3).\n- P10, P20 … P90 heißen Dezile.\n- Der Abstand P75 − P25 ist der Interquartilsabstand. Für die Beispielreihe beträgt er ${f(pzEngine(75))} − ${f(pzEngine(25))} = ${f(pzIqr)}; in diesem Bereich liegt die mittlere Hälfte der Werte.`,
       },
+      {
+        title: 'Perzentile in Excel nachrechnen: Formeln und häufige Fehler',
+        content: `Stehen die sechs Beispielwerte 10 bis 85 in den Zellen A1 bis A6, liefern diese Formeln dieselben Ergebnisse wie der Rechner:\n\n${table(['Formel', 'Ergebnis', 'Eingabe im Rechner'], pzExcelRows)}\n\n- **Anteil statt Prozentzahl:** Das zweite Argument von QUANTIL.INKL liegt zwischen 0 und 1. Mit =QUANTIL.INKL(A1:A6;90) meldet Excel #ZAHL!, gemeint ist 0,9. Im Rechner tragen Sie dagegen 90 ein.\n- **Rang statt Wert:** QUANTILSRANG.INKL beantwortet die umgekehrte Frage, welchen Rang ein vorhandener Wert hat. Das Ergebnis ${f(pzRang70, 3)} bedeutet: 70 ist das ${f(pzRang70 * 100, 0)}. Perzentil der Reihe. Ohne drittes Argument gibt Excel diesen Rang mit drei Nachkommastellen aus.\n- **Sortieren ist unnötig:** Excel und der Rechner ordnen die Werte selbst. Sie können Messwerte also in der Reihenfolge eintragen, in der sie angefallen sind.`,
+      },
+      {
+        title: 'Praxisbeispiel: Ladezeiten einer Webseite mit Median und P90 auswerten',
+        content: `Sechs Aufrufe derselben Seite dauerten ${PZ_LADE.map((x) => f(x, 1)).join('; ')} Sekunden. So werten Sie die Messreihe aus:\n\n- **Median (P = 50):** Index 0,5 · 5 = 2,5, also genau zwischen ${f(PZ_LADE[2], 1)} und ${f(PZ_LADE[3], 1)}. Ergebnis: **${f(pzLadeP50)} s**.\n- **90. Perzentil (P = 90):** Index 0,9 · 5 = 4,5, also genau zwischen ${f(PZ_LADE[4], 1)} und ${f(PZ_LADE[5], 1)}. Ergebnis: **${f(pzLadeP90)} s**.\n- **Mittelwert zum Vergleich:** ${f(pzLadeMittel)} s. ${pzLadeSchneller} der sechs Aufrufe waren schneller als dieser Durchschnitt, weil der eine Ausreißer mit ${f(PZ_LADE[5], 1)} s ihn nach oben zieht.\n\nDie typische Wartezeit beschreibt hier der Median, die langsamen Fälle das 90. Perzentil. Bei nur sechs Messungen hängt P90 allerdings fast vollständig am langsamsten Aufruf. Für eine belastbare Aussage über langsame Ladezeiten brauchen Sie deutlich mehr Messungen, die Sie dann mit QUANTIL.INKL in einer Tabellenkalkulation auswerten.`,
+      },
     ],
     faqs: [
       {
@@ -740,6 +1181,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wie verlässlich ist ein Perzentil bei wenigen Messwerten?',
         answer: `Bei kleinen Reihen hängen die oberen Perzentile stark an einzelnen Werten. Ändert man in der Beispielreihe nur den größten Wert von 85 auf 185, springt P90 von ${f(pzEngine(90))} auf ${f(pzAusreisser)}, während der Median gleich bleibt.`,
+      },
+      {
+        question: 'Liegen beim 90. Perzentil wirklich 90 % der Werte darunter?',
+        answer: `Bei wenigen Werten nur ungefähr. Durch die Interpolation liegt P90 = ${f(pzEngine(90))} zwischen zwei Messwerten; von den sechs Beispielwerten sind ${formatPercent(pzAnteilBis(90), 1)} kleiner oder gleich. Beim Median stimmt es genau (${formatPercent(pzAnteilBis(50), 1)} der Werte sind höchstens ${f(pzEngine(50))}), beim 10. Perzentil (${f(pzEngine(10))}) sind es ${formatPercent(pzAnteilBis(10), 1)}. Je mehr Messwerte Sie haben, desto näher kommt der tatsächliche Anteil an p heran.`,
+      },
+      {
+        question: 'Wie berechne ich ein Perzentil von Hand, wenn ich mehr als sechs Werte habe?',
+        answer: `Der Rechner hat sechs Eingabefelder, das Verfahren gilt aber für jede Anzahl. Sortieren Sie die n Werte aufsteigend und bestimmen Sie die Position 1 + p/100 · (n − 1). Bei 20 Werten und P90 ist das 1 + 0,9 · 19 = ${f(pzHandPos, 1)}: Das Perzentil liegt beim 18. Wert plus ${f(pzHandPos - Math.floor(pzHandPos), 1)} mal dem Abstand zum 19. Wert. Sind diese beiden 74 und 80 Punkte, ergibt sich 74 + 0,1 · 6 = ${f(pzHandWert, 1)}. QUANTIL.INKL in Excel kommt auf dasselbe Ergebnis.`,
       },
     ],
   },
@@ -753,6 +1202,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         title: 'Stichprobe (s) oder Grundgesamtheit (σ): welcher Wert passt?',
         content: `Der Rechner zeigt als Hauptergebnis s (Teilung durch n − 1) und darunter σ (Teilung durch n).\n\n- **σ** verwenden Sie, wenn die Daten die komplette Gruppe sind, über die Sie eine Aussage machen, etwa alle Noten genau einer Klasse.\n- **s** verwenden Sie, wenn die Werte eine Auswahl sind, von der Sie auf eine größere Gruppe schließen, etwa 50 befragte Kunden von vielen tausend.\n\nIn Excel entspricht s der Funktion STABW.S und σ der Funktion STABW.N. Je größer n, desto kleiner wird der Unterschied; bei den sieben Beispielwerten beträgt er ${f(sdS - sdSigma, 4)}.`,
+      },
+      {
+        title: 'Praxisbeispiel: Zwei Klassenarbeiten mit gleichem Notenschnitt',
+        content: `Zwei Klassen mit je zehn Schülerinnen und Schülern schreiben dieselbe Arbeit. Der Schnitt allein zeigt keinen Unterschied, die Standardabweichung schon:\n\n${table(['Klasse', 'Anzahl Noten 1 / 2 / 3 / 4 / 5', 'Notenschnitt', 'σ (ganze Klasse)', 's (zum Vergleich)'], sdKlassenRows)}\n\nSo gehen Sie vor:\n\n- Geben Sie die zehn Noten einer Klasse durch Semikolon getrennt ein, zum Beispiel ${SD_KLASSEN[0][1]}.\n- Lesen Sie σ ab, denn die Noten umfassen die komplette Klasse.\n- Vergleichen Sie: In Klasse B ist σ das ${f(sdKlassenFaktor, 1)}-Fache von Klasse A.\n\nIn Klasse A liegen alle Noten zwischen 2 und 4, die Leistungen sind also eng beieinander. In Klasse B gibt es gleichzeitig Einsen und Fünfen. Für die Lehrkraft heißt das: Einige brauchen Förderung, andere sind unterfordert, obwohl der Schnitt von ${formatNumber(sdKlassen[1].mean, 1, 1)} nach Mittelmaß aussieht.`,
+      },
+      {
+        title: 'Standardabweichung in Excel: passende Funktionen und typische Fehler',
+        content: `Stehen die sieben Beispielwerte in A1 bis A7, stimmen diese Formeln mit dem Rechner überein:\n\n${table(['Formel', 'Ergebnis', 'im Rechner'], sdExcelRows)}\n\n- **Fehlende Messung als 0 eingetragen:** Excel überspringt leere Zellen, eine 0 zählt dagegen als echter Wert. Hängen Sie an die Beispielreihe eine 0 an, sinkt der Mittelwert auf ${f(num(sdMitNull, 'mean'), 4)} und s steigt von ${f(sdS, 4)} auf ${f(sdMitNull.primary.value as number, 4)}. Lassen Sie fehlende Werte deshalb leer, auch hier im Rechner.\n- **Punkt statt Komma:** In deutschem Excel wird 2.01 als Datum (2. Januar) gespeichert und geht als große Seriennummer in die Rechnung ein. Prüfen Sie Messwerte mit Dezimalstellen, die als Text oder Datum importiert wurden, bevor Sie STABW.S anwenden. Dieser Rechner akzeptiert 2,01 und 2.01.\n- **Bereich zu groß markiert:** Überschriften und Einheiten als Text ignoriert Excel zwar, eine mitmarkierte Summenzeile unter den Messwerten zählt es aber als zusätzlichen, viel zu großen Wert.`,
       },
     ],
     faqs: [
@@ -768,6 +1225,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
         question: 'Was ist der Unterschied zwischen Varianz und Standardabweichung?',
         answer: `Die Varianz ist das Quadrat der Standardabweichung und hat deshalb eine quadrierte Einheit. Messen Sie Längen in cm, steht die Varianz in cm² (hier ${f(sdVarS, 2)}), die Standardabweichung wieder in cm (${f(sdS, 2)}). Darum lässt sich s direkt mit den Messwerten vergleichen.`,
       },
+      {
+        question: 'Wie gebe ich das Ergebnis einer Messreihe mit Standardabweichung an?',
+        answer: `Als Mittelwert ± s mit Einheit. Zehn Messungen der Schwingungsdauer eines Pendels (2,01; 1,98; 2,03; 2,00; 1,97; 2,02; 1,99; 2,04; 2,00; 1,96 s) ergeben im Rechner x̄ = ${formatNumber(num(sdPendel, 'mean'), 3, 3)} s und s = ${f(sdPendelS, 4)} s, gerundet also T = ${formatNumber(num(sdPendel, 'mean'), 3, 3)} s ± ${f(sdPendelS, 3)} s. Das s beschreibt, wie stark eine einzelne Messung schwankt. Wie genau der Mittelwert selbst ist, gibt der Standardfehler s/√n an: ${f(sdPendelS, 4)} / √10 = ${f(sdPendelFehler, 4)} s. Schreiben Sie dazu, welche der beiden Angaben gemeint ist.`,
+      },
+      {
+        question: 'Ändert sich die Standardabweichung, wenn alle Werte gleich verschoben oder umgerechnet werden?',
+        answer: `Eine Verschiebung ändert sie nicht: Bekommen alle sieben Beispielwerte 10 Punkte dazu, steigt der Mittelwert auf ${f(num(sdPlus10, 'mean'))}, s bleibt ${f(sdPlus10.primary.value as number, 4)}. Eine Multiplikation wirkt dagegen voll: Rechnen Sie die Werte von cm in mm um (mal 10), wird s zu ${f(sdMal10.primary.value as number, 4)} und die Varianz sogar zum Hundertfachen (${f(num(sdMal10, 'sampleVar'), 2)} statt ${f(sdVarS, 4)}).`,
+      },
     ],
   },
 
@@ -780,6 +1245,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         title: 'Mindestens eine 6 bei mehreren Würfeln',
         content: `So entwickeln sich die Chancen mit der Zahl der Würfel; die letzte Spalte zeigt zum Vergleich, wie wahrscheinlich es ist, mit einer Münze genauso oft hintereinander Kopf zu werfen:\n\n${table(['Würfel', 'mindestens eine 6', 'keine 6', 'n-mal Kopf in Folge'], wRows)}\n\nAb vier Würfen ist die Chance auf mindestens eine 6 größer als 50 % (${formatPercent(p4Wuerfe, 2)}). Wer die Einzelchancen einfach addiert (4 · 1/6 = 66,7 %), überschätzt sie deutlich; bei sieben Würfen käme man so sogar über 100 %.`,
+      },
+      {
+        title: 'Genau k-mal Kopf bei 6 Münzwürfen – und genau k Sechsen bei 6 Würfeln',
+        content: `Der Rechner oben beantwortet „mindestens eine 6“ und „jedes Mal Kopf“. Für eine bestimmte Trefferzahl k brauchen Sie die Binomialformel P(X = k) = (n über k) · p^k · (1 − p)^(n − k). Bei der Münze ist p = 1/2, beim Würfel für „eine 6“ p = 1/6:\n\n${table(['k', 'Folgen mit k-mal Kopf', 'Münze: genau k-mal Kopf', 'Münze: mindestens k-mal Kopf', 'Würfel: genau k Sechsen'], muenze6Rows)}\n\nBei der Münze ist die Verteilung symmetrisch: 3-mal Kopf ist mit ${muenze6k3} am wahrscheinlichsten, 2-mal und 4-mal Kopf sind gleich häufig. Beim Würfel liegt das Gewicht dagegen bei wenigen Sechsen, weil jeder einzelne Wurf nur mit 1/6 trifft.`,
+      },
+      {
+        title: 'Typische Denkfehler bei Münzwurf-Aufgaben',
+        content: `Drei Formulierungen klingen ähnlich, führen bei 6 Würfen aber zu ganz verschiedenen Ergebnissen:\n\n- **Genau oder mindestens?** „Genau 2-mal Kopf“ hat ${muenze6k2.primary.formattedValue}, „mindestens 2-mal Kopf“ dagegen ${muenze6k2Mind}. Lesen Sie die Aufgabe deshalb zuerst auf dieses eine Wort hin.\n- **Feste Reihenfolge oder beliebig?** Die Folge Kopf, Kopf, Zahl, Zahl, Zahl, Zahl ist nur eine der 64 Folgen und hat 1/64 = ${formatPercent((1 / 64) * 100, 2)}. Ohne vorgegebene Reihenfolge zählen alle 15 Anordnungen mit zweimal Kopf.\n- **„In Folge“ heißt nicht „irgendwo hintereinander“.** Die Spalte „n-mal Kopf in Folge“ im Rechner bedeutet: jeder der n Würfe zeigt Kopf. Dass irgendwo in 6 Würfen zweimal Kopf direkt aufeinander folgt, ist viel wahrscheinlicher: Das trifft auf ${folgenMitKK} der 64 Folgen zu, also ${formatPercent((folgenMitKK / 64) * 100, 2)}.\n\nIm Zweifel hilft es, bei kleinen Wurfzahlen alle 2ⁿ Folgen aufzuschreiben und die passenden abzuzählen.`,
       },
     ],
     faqs: [
@@ -794,6 +1267,14 @@ export const MATHE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wie oft muss man würfeln, um mit 90 % Sicherheit eine 6 zu bekommen?',
         answer: `${wuerfeFuer90}-mal. Nach ${wuerfeFuer90 - 1} Würfen liegt die Chance erst bei ${formatPercent(pVor90, 2)}, nach ${wuerfeFuer90} Würfen bei ${formatPercent(pBei90, 2)}. Rechnung: 1 − (5/6)ⁿ ≥ 0,9.`,
+      },
+      {
+        question: 'Wie wahrscheinlich ist es, bei 6 Münzwürfen genau 2-mal Kopf zu werfen?',
+        answer: `${muenze6k2.primary.formattedValue}. Von den 2⁶ = 64 möglichen Kopf-Zahl-Folgen enthalten genau (6 über 2) = 15 zweimal Kopf, also P = 15/64. Rechnung nach der Binomialformel: 15 · 0,5² · 0,5⁴ = 15 · 0,015625 = 0,234375. Ist „höchstens 2-mal Kopf“ gemeint, sind es (1 + 6 + 15)/64 = ${muenze6k2Hoechst}; für „mindestens 2-mal“ ${muenze6k2Mind}.`,
+      },
+      {
+        question: 'Wie wahrscheinlich ist bei 10 Münzwürfen genau fünfmal Kopf?',
+        answer: `Nur ${muenzeHalbRows[0][2]}, also in rund einem von vier Durchgängen, obwohl 5 der häufigste Einzelwert ist. Je mehr Würfe, desto seltener trifft man die Hälfte exakt:\n\n${table(['Würfe', 'genau so oft Kopf', 'Wahrscheinlichkeit'], muenzeHalbRows)}\n\nDer Anteil von Kopf rückt mit wachsender Wurfzahl zwar immer näher an 50 %, die genaue Trefferzahl verteilt sich aber auf immer mehr mögliche Werte.`,
       },
     ],
   },

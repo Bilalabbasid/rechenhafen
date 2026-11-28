@@ -404,11 +404,11 @@ export const FINANZEN_CALCULATORS: CalculatorDefinition[] = [
       resultSummary: '10,53 % pro Jahr',
     },
     content: {
-      intro: 'Die Gesamtrendite (Total Return) beziffert den jährlichen prozentualen Anlageerfolg unter Einbeziehung von Kursgewinnen, Dividenden, Zinsen und Kosten.',
-      details: 'Man unterscheidet zwischen der einfachen Nominalrendite und der jährlichen geometrischen Rendite (CAGR = Compound Annual Growth Rate): CAGR = (Endwert / Anfangswert)^(1 / Jahre) - 1.',
+      intro: 'Die Gesamtrendite (Total Return) beziffert den prozentualen Anlageerfolg über die gesamte Haltedauer unter Einbeziehung von Kursgewinnen, Dividenden, Zinsen und Kosten.',
+      details: 'Man unterscheidet zwischen der einfachen Gesamtrendite und der jährlichen geometrischen Rendite (CAGR = Compound Annual Growth Rate): CAGR = (Endwert / Anfangswert)^(1 / Jahre) - 1.',
     },
     faqs: [
-      { question: 'Warum ist die durchschnittliche arithmetische Rendite irreführend?', answer: 'Macht ein Portfolio im ersten Jahr +100 % und im zweiten Jahr -50 %, ist der arithmetische Durchschnitt +25 %, das reale Kapital liegt jedoch wieder exakt beim Ausgangswert (reale CAGR = 0 %).' },
+      { question: 'Warum ist die durchschnittliche arithmetische Rendite irreführend?', answer: 'Macht ein Portfolio im ersten Jahr +100 % und im zweiten Jahr -50 %, ist der arithmetische Durchschnitt +25 %, das Kapital liegt jedoch wieder exakt beim Ausgangswert (tatsächliche CAGR = 0 %).' },
       { question: 'Was ist der Unterschied zwischen Brutto- und Nettorendite?', answer: 'Die Bruttorendite ignoriert Steuern und Handelskosten; erst die Nettorendite nach Abzug von Abgeltungsteuer, Solidaritätszuschlag und Depotgebühren zeigt den echten Zuwachs.' },
     ],
     relatedSlugs: ['zinseszinsrechner', 'etf-sparplan-rechner', 'sparzielrechner', 'inflationsrechner', 'immobilienrendite-rechner', 'depotgebuehren-rechner', 'gold-rendite-rechner'],

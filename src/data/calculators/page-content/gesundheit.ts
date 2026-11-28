@@ -143,6 +143,27 @@ const AL_LITER_M = num(al(gramsOf(1000, 5), 'male'), 'hoursNeeded');
 const AL_LITER_F = num(al(gramsOf(1000, 5), 'female'), 'hoursNeeded');
 const AL_EX_G = 2 * gramsOf(200, 12);
 const AL_EX = al(AL_EX_G, 'female');
+// 3 Liter Bier / Export: Gramm und Abbaudauer
+const alH = (g: number, gender: string) => num(al(g, gender), 'hoursNeeded');
+const hm = (h: number) => {
+  const total = Math.round(h * 60);
+  return `${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')} min`;
+};
+const clockAfter = (startHour: number, h: number) => {
+  const total = Math.round((startHour + h) * 60);
+  const day = total >= 24 * 60 ? ' (am nächsten Tag)' : '';
+  const t = total % (24 * 60);
+  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')} Uhr${day}`;
+};
+const AL_BEER_ROWS: Array<[number, number]> = [[2000, 5], [2000, 5.5], [3000, 5], [3000, 5.5], [3000, 6]];
+const AL_BEER_TABLE = AL_BEER_ROWS.map(([ml, vol]) => {
+  const g = gramsOf(ml, vol);
+  return `| ${n(ml / 1000, 0)} l mit ${n(vol, 1)} % | ${n(g, 0)} g | ${hm(alH(g, 'male'))} | ${hm(alH(g, 'female'))} |`;
+}).join('\n');
+const AL_3L = gramsOf(3000, 5);
+const AL_3L_EXPORT = gramsOf(3000, 5.5);
+const AL_3L_EXPORT_M = alH(AL_3L_EXPORT, 'male');
+const AL_GRAM_TABLE = [10, 20, 30, 50, 80, 100, 150].map((g) => `| ${g} g | ${hm(alH(g, 'male'))} | ${hm(alH(g, 'female'))} |`).join('\n');
 
 // ---------------------------------------------------------------------------
 // Intervallfasten
@@ -421,6 +442,14 @@ export const GESUNDHEIT_PAGE_CONTENT: PageContentMap = {
         title: 'Warum das Ergebnis keine Freigabe zum Autofahren ist',
         content: `- **Feste Durchschnittswerte:** Die tatsächliche Abbaurate schwankt von Mensch zu Mensch, im Blut meist zwischen 0,1 und 0,15 Promille pro Stunde. Bei 1,5 Promille dauert der vollständige Abbau damit 10 bis 15 Stunden.\n- **Vorsichtig rechnen:** Zählen Sie die Stunden ab dem letzten Glas, nicht ab dem ersten. So liegen Sie eher auf der sicheren Seite.\n- **Rechtliche Grenzen:** Ab 0,5 Promille im Blut oder 0,25 mg/l in der Atemluft ist Autofahren eine Ordnungswidrigkeit (§ 24a StVG). In der Probezeit und vor dem 21. Geburtstag gilt ein Alkoholverbot am Steuer (§ 24c StVG). Wer wegen Alkohol nicht mehr sicher fahren kann, macht sich auch unterhalb dieser Werte strafbar (§ 316 StGB).\n\nIm Zweifel bleibt das Auto stehen – auch am Morgen danach.`,
       },
+      {
+        title: '3 Liter Bier Export: Wie viel Alkohol, und wie lange braucht der Körper für den Abbau?',
+        content: `3 Liter Bier mit 5 % enthalten rund ${n(AL_3L, 0)} g reinen Alkohol, ein Export mit 5,5 % laut Etikett rund ${n(AL_3L_EXPORT, 0)} g. Mit den Rechenwerten dieses Rechners braucht ein Mann für die 3 Liter Export etwa ${hm(AL_3L_EXPORT_M)}, eine Frau etwa ${hm(alH(AL_3L_EXPORT, 'female'))}. Wie stark ein Export ist, steht auf dem Etikett; die Tabelle zeigt mehrere Stärken:\n\n| Bier | Reinalkohol | Abbau Männer (9 g/h) | Abbau Frauen (7 g/h) |\n|---|---|---|---|\n${AL_BEER_TABLE}\n\n**Was das für die Uhrzeit heißt:** Wer von 19 Uhr bis 23 Uhr 3 Liter Export trinkt, ist als Mann rechnerisch frühestens gegen ${clockAfter(19, AL_3L_EXPORT_M)} bei null, gezählt ab dem ersten Glas. Gezählt ab dem letzten Glas, wie im Abschnitt oben empfohlen, wird es ${clockAfter(23, AL_3L_EXPORT_M)}. Bei langsamerem Abbau dauert es noch länger. Nach so einer Menge ist Autofahren am nächsten Vormittag deshalb keine Option, auch wenn man sich wieder nüchtern fühlt. Welchen Promillewert diese Menge ergibt, schätzt der [Promillerechner nach Widmark](/rechner/promillerechner-widmark/).`,
+      },
+      {
+        title: 'Wie lange braucht der Alkoholabbau? Gramm-Tabelle',
+        content: `Haben Sie die Gramm bereits ausgerechnet, etwa mit der Getränketabelle oben, lesen Sie die Dauer hier ab:\n\n| Reinalkohol | Männer | Frauen |\n|---|---|---|\n${AL_GRAM_TABLE}\n\nDie Dauer wächst gleichmäßig mit der Menge: doppelt so viel Alkohol, doppelt so lange. Der Rechner betrachtet nur die Gesamtmenge. Ob die Gläser über eine oder über fünf Stunden verteilt waren, ändert an der Zeit, die die Leber insgesamt braucht, wenig.`,
+      },
     ],
     faqs: [
       {
@@ -434,6 +463,10 @@ export const GESUNDHEIT_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wie viele Promille baut der Körper pro Stunde ab?',
         answer: 'Meist etwa 0,1 bis 0,15 Promille pro Stunde. Wer um Mitternacht 0,8 Promille hat, ist danach je nach persönlicher Rate erst nach etwa 5,3 bis 8 Stunden wieder bei 0,0 Promille – also frühestens gegen 5:20 Uhr, möglicherweise erst gegen 8:00 Uhr.',
+      },
+      {
+        question: 'Wie viel Alkohol baut die Leber pro Stunde ab – schafft sie ein Bier pro Stunde?',
+        answer: `Nein. Der Rechner setzt 9 g reinen Alkohol pro Stunde für Männer und 7 g für Frauen an. Schon ein kleines Bier (0,33 l, 5 %) enthält ${n(gramsOf(330, 5), 1)} g und braucht damit ${hm(alH(gramsOf(330, 5), 'male'))} bzw. ${hm(alH(gramsOf(330, 5), 'female'))}. Wer jede Stunde ein Bier trinkt, baut also weniger ab, als nachkommt, und der Wert steigt über den Abend an.`,
       },
     ],
     workedExamples: [

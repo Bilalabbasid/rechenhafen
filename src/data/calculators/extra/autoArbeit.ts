@@ -2848,7 +2848,7 @@ export const EXTRA_AUTO_ARBEIT: CalculatorDefinition[] = [
       result: '4.615,38 € Monatsgehalt',
     },
     content: {
-      intro: 'Dieser Umrechner schlüsselt das vertragliche Gesamtjahresgehalt unter Berücksichtigung von 12, 13 oder 14 Monatsgehältern und variablen Boni präzise auf.',
+      intro: 'Dieser Umrechner verteilt das vertragliche Gesamtjahresgehalt auf 12, 13, 13,5 oder 14 Monatsgehälter. Variable Boni rechnet er nicht ein: Geben Sie nur das feste Jahresgehalt ein.',
       details: 'Monatsgehalt = Jahresgehalt / Anzahl der Monatsgehälter. Wichtig für Gehaltsvergleiche: Ein scheinbar hohes Monatsgehalt bei 12 Zahlungen kann einem geringeren Grundgehalt mit Weihnachts- und Urlaubsgeld entsprechen.',
     },
     faqs: [

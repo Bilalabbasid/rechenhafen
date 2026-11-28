@@ -360,8 +360,8 @@ export const EXTRA_DATUM_MATH: CalculatorDefinition[] = [
     shortName: 'Promillerechner',
     category: 'mathematik',
     subcategory: 'Prozentrechnung',
-    metaTitle: 'Promillerechner: Promille in Prozent & Betrag umrechnen',
-    metaDescription: 'Rechnen Sie Promille (Tausendstel) präzise in Prozent, Dezimalzahlen und absolute Beträge um. Schnelle Online-Berechnung.',
+    metaTitle: 'Promille in Prozent umrechnen: ‰ einfach berechnen',
+    metaDescription: '1 ‰ = 0,1 % = 0,001: Promille in Prozent und Dezimalzahl umrechnen oder den Promillewert eines Betrags berechnen. Beispiel: 2 ‰ von 10.000 sind 20.',
     h1: 'Promillerechner (Tausendstel-Rechnung)',
     shortDescription: 'Wandelt Promillewerte (‰) in Prozent und konkrete Zahlenbeträge um.',
     searchKeywords: ['promillerechner', 'promille in prozent', 'promille berechnen formel', 'tausendstel rechner'],
@@ -397,7 +397,7 @@ export const EXTRA_DATUM_MATH: CalculatorDefinition[] = [
     },
     faqs: [
       { question: 'Wie viel Gramm reiner Alkohol sind in einem halben Liter Bier (5 Vol.-%) enthalten?', answer: '500 ml Bier enthalten 25 ml Alkohol. Bei einer Dichte von 0,8 g/ml entspricht dies 20 Gramm reinem Alkohol.' },
-      { question: 'Welche Promillegrenzen gelten im deutschen Straßenverkehr?', answer: '0,0 ‰ für Fahranfänger in der Probezeit und unter 21 Jahren (§ 24c StVG); 0,5 ‰ als Ordnungswidrigkeit (§ 24a StVG); ab 1,1 ‰ liegt absolute Fahruntüchtigkeit (§ 316 StGB) vor.' },
+      { question: 'Welche Promillegrenzen gelten im deutschen Straßenverkehr?', answer: '0,0 ‰ für Fahranfänger in der Probezeit und unter 21 Jahren (§ 24c StVG); 0,5 ‰ als Ordnungswidrigkeit (§ 24a StVG); ab 1,1 ‰ gilt nach ständiger Rechtsprechung des BGH absolute Fahruntüchtigkeit, Fahren ist dann eine Straftat nach § 316 StGB.' },
     ],
     relatedSlugs: ['prozentrechner', 'prozent-von-prozent-rechner', 'dreisatzrechner'],
   },
@@ -647,9 +647,9 @@ export const EXTRA_DATUM_MATH: CalculatorDefinition[] = [
         primary: { id: 'cbrt', label: `³√${formatNumber(x)}`, value: res, formattedValue: formatNumber(res, 4), highlight: true },
         secondary: [
           { id: 'check', label: `Probe: (${formatNumber(res, 2)})³`, value: Math.pow(res, 3), formattedValue: formatNumber(Math.pow(res, 3), 2) },
-          { id: 'cubeVolume', label: 'Kantenlänge bei diesem Würfelvolumen', value: res > 0 ? res : 0, formattedValue: res > 0 ? `${formatNumber(res, 2)} cm` : 'Kein positives Volumen' },
+          { id: 'cubeVolume', label: 'Würfelkante, wenn die Zahl ein Volumen in cm³ ist', value: res > 0 ? res : 0, formattedValue: res > 0 ? `${formatNumber(res, 2)} cm` : 'Kein positives Volumen' },
         ],
-        summaryText: `Die Kubikwurzel aus ${formatNumber(x)} ist exakt ${formatNumber(res, 4)}.`,
+        summaryText: `Die Kubikwurzel aus ${formatNumber(x)} ist ${Number.isInteger(res) ? 'exakt' : 'gerundet'} ${formatNumber(res, 4)}.`,
       };
     },
     formula: 'y = ³√x  ⇔  y³ = x',
@@ -737,15 +737,23 @@ export const EXTRA_DATUM_MATH: CalculatorDefinition[] = [
     calculate: (inputs) => {
       const val = inputs.numberVal !== undefined && inputs.numberVal !== '' ? parseFloat(inputs.numberVal) : 2500000;
       if (val === 0) return { primary: { id: 'sci', label: 'Notation', value: 0, formattedValue: '0 × 10⁰', highlight: true }, summaryText: 'Die Zahl Null ist 0 × 10⁰.' };
-      const exp = Math.floor(Math.log10(Math.abs(val)));
-      const mantissa = val / Math.pow(10, exp);
+      if (!Number.isFinite(val)) return { primary: { id: 'sci', label: 'Notation', value: 0, formattedValue: '–' }, error: 'Bitte geben Sie eine gültige Zahl ein.' };
+      let exp = Math.floor(Math.log10(Math.abs(val)));
+      let mantissa = val / Math.pow(10, exp);
+      // 9,9996 würde auf „10“ gerundet: dann eine Stelle weiter, damit die Mantisse normiert bleibt (1 ≤ |a| < 10)
+      if (Math.abs(Number(mantissa.toFixed(3))) >= 10) {
+        exp += 1;
+        mantissa = val / Math.pow(10, exp);
+      }
+      // Kleine Zahlen nicht als „0“ ausgeben: so viele Nachkommastellen wie nötig (max. 20)
+      const plain = exp < -17 ? 'Die Zahl' : formatNumber(val, Math.min(20, Math.max(2, 3 - exp)));
       return {
         primary: { id: 'sci', label: 'Wissenschaftliche Notation', value: val, formattedValue: `${formatNumber(mantissa, 3)} × 10^${exp}`, highlight: true },
         secondary: [
           { id: 'mantissa', label: 'Mantisse', value: mantissa, formattedValue: formatNumber(mantissa, 4) },
           { id: 'exponent', label: 'Zehnerexponent', value: exp, formattedValue: exp.toString() },
         ],
-        summaryText: `${formatNumber(val)} wird als ${formatNumber(mantissa, 3)} × 10^${exp} geschrieben.`,
+        summaryText: `${plain} wird als ${formatNumber(mantissa, 3)} × 10^${exp} geschrieben.`,
       };
     },
     formula: 'Zahl = a × 10^b  (wobei 1 ≤ |a| < 10 und b ganzzahlig)',
@@ -822,8 +830,8 @@ export const EXTRA_DATUM_MATH: CalculatorDefinition[] = [
     shortName: 'Quersumme',
     category: 'mathematik',
     subcategory: 'Zahlen & Algebra',
-    metaTitle: 'Quersumme Rechner – Quersumme & iterierte Quersumme',
-    metaDescription: 'Berechnen Sie die Quersumme, Quersummen-Wurzel und alternierende Quersumme beliebiger ganzer Zahlen. Für Teilbarkeitsregeln 3 & 9.',
+    metaTitle: 'Quersumme berechnen: Teilbarkeit durch 3 und 9 prüfen',
+    metaDescription: 'Quersumme und einstellige Quersumme jeder ganzen Zahl, mit Test auf Teilbarkeit durch 3. Beispiel: 4.725 → 4 + 7 + 2 + 5 = 18, also durch 9 teilbar.',
     h1: 'Quersumme Rechner (Ziffernsumme)',
     shortDescription: 'Addiert alle Ziffern einer Zahl und ermittelt die einstellige Quersummenwurzel.',
     searchKeywords: ['quersumme rechner', 'quersumme berechnen formel', 'iterierte quersumme', 'teilbarkeitsregel 3 und 9'],
@@ -924,8 +932,8 @@ export const EXTRA_DATUM_MATH: CalculatorDefinition[] = [
     shortName: 'Teiler berechnen',
     category: 'mathematik',
     subcategory: 'Zahlen & Algebra',
-    metaTitle: 'Teiler-Rechner: alle Teiler einer Zahl & Primzahltest',
-    metaDescription: 'Ermitteln Sie alle Teiler einer ganzen Zahl, die Anzahl der Teiler und ob die Zahl eine Primzahl ist. Für Schule & Mathematik.',
+    metaTitle: 'Teiler berechnen: alle Teiler einer Zahl & Primzahltest',
+    metaDescription: 'Alle Teiler, Anzahl der Teiler und Primzahltest für jede ganze Zahl. Beispiel: 60 hat 12 Teiler, 121 nur drei (1, 11 und 121).',
     h1: 'Teiler & Vielfache Rechner',
     shortDescription: 'Berechnet die vollständige Teilermenge einer Zahl und prüft, ob es sich um eine Primzahl handelt.',
     searchKeywords: ['teiler rechner', 'alle teiler einer zahl finden', 'teilermenge berechnen', 'vielfache einer zahl'],

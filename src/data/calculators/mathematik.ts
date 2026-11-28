@@ -32,8 +32,8 @@ export const MATHEMATIK_CALCULATORS: CalculatorDefinition[] = [
     shortName: 'Prozentrechner',
     category: 'mathematik',
     subcategory: 'Prozentrechnung',
-    metaTitle: 'Prozentrechner: Prozent berechnen mit Formel & Rechenweg',
-    metaDescription: 'Prozentrechner kostenlos: Prozentwert, Prozentsatz oder Grundwert berechnen und Aufschläge oder Rabatte zurückrechnen – mit Formel und Rechenweg.',
+    metaTitle: 'Prozentrechner: Prozent berechnen, wie viel % sind X von Y?',
+    metaDescription: 'Kostenlos Prozentwert, Prozentsatz oder Grundwert berechnen, mit Rechenweg. Beispiel: 36 von 63 sind 57,14 %, und 3 % von 40.980 sind 1.229,40.',
     h1: 'Prozentrechner – Prozent berechnen: Prozentwert, Prozentsatz und Grundwert',
     shortDescription: 'Löst jede Grundaufgabe der Prozentrechnung: Prozentwert, Prozentsatz oder Grundwert gesucht – dazu Aufschläge, Rabatte und der Ursprungswert vor einer Änderung.',
     searchKeywords: [
@@ -444,8 +444,13 @@ export const MATHEMATIK_CALCULATORS: CalculatorDefinition[] = [
       // Kürzen
       const gcd = (x: number, y: number): number => (y === 0 ? x : gcd(y, x % y));
       const div = Math.abs(gcd(resN, resD));
-      const sN = resN / div;
-      const sD = resD / div;
+      let sN = resN / div;
+      let sD = resD / div;
+      // Vorzeichen immer in den Zähler (z. B. 1/2 : (−1/4) = −2, nicht „2 / −1“)
+      if (sD < 0) {
+        sN = -sN;
+        sD = -sD;
+      }
       const dec = sN / sD;
 
       return {
@@ -700,8 +705,8 @@ export const MATHEMATIK_CALCULATORS: CalculatorDefinition[] = [
     shortName: 'Mittelwert berechnen',
     category: 'mathematik',
     subcategory: 'Zahlen & Algebra',
-    metaTitle: 'Durchschnittsrechner – Mittelwert, Median & Summe',
-    metaDescription: 'Berechnen Sie das arithmetische Mittel (Durchschnitt), den Median, Minimum, Maximum und die Gesamtsumme beliebiger Zahlenreihen.',
+    metaTitle: 'Durchschnitt berechnen: Mittelwert, Median & Summe',
+    metaDescription: 'Zahlen eingeben, auch mit Komma: Durchschnitt, Median, Minimum, Maximum und Summe sofort. Beispiel: 4, 8, 15, 16, 23, 42 → Durchschnitt 18, Median 15,5.',
     h1: 'Durchschnittsrechner – Mittelwert & Median',
     shortDescription: 'Ermittelt das arithmetische Mittel, den Zentralwert (Median) und Kennzahlen einer Zahlenreihe.',
     searchKeywords: ['durchschnittsrechner', 'mittelwert berechnen', 'median rechner', 'notendurchschnitt rechner online'],

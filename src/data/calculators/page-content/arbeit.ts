@@ -55,6 +55,30 @@ const JG_50_13 = jgMonthly(50000, '13');
 const JG_50_EXTRA = num(run('jahresgehalt-in-monatsgehalt-rechner', { yearlyGross: 50000, salaryCount: '13' }), 'extraPayTotal');
 const JG_OFFER_A = { monthly: 4000, count: 12 };
 const JG_OFFER_B = { monthly: 3750, count: 13 };
+// Netto bei 12 vs. 13 Gehältern (Brutto-Netto-Rechner): 13. Gehalt netto = Jahresnetto − 12 × Netto des regulären Monats
+const jgAnnualNet = (yearly: number) => num(calculateBruttoNetto({ ...BN_BASE, grossSalary: yearly, period: 'year' }), 'annualNet');
+const JG_NET_ROWS = [40000, 50000, 60000, 75000].map((y) => {
+  const year = jgAnnualNet(y);
+  const gross13 = jgMonthly(y, '13');
+  const reg13 = netMonthly(gross13);
+  return { y, year, gross13, reg13, net12: netMonthly(jgMonthly(y, '12')), extra13: year - 12 * reg13 };
+});
+const JG_NET_TABLE = JG_NET_ROWS.map((r) => `| ${eur0(r.y)} | ${eur(r.net12)} | ${eur(r.reg13)} | ${eur(r.extra13)} | ${eur(r.year)} |`).join('\n');
+const JG_NET_50 = JG_NET_ROWS.find((r) => r.y === 50000)!;
+const JG_NET_60 = JG_NET_ROWS.find((r) => r.y === 60000)!;
+// Stundenlohn aus dem Jahresgehalt (Stundenlohnrechner, 13-Wochen-Formel)
+const JG_HOURS = [35, 38, 40];
+const jgHourlyRes = (yearly: number, hours: number) => calculateHourlyWage({ monthlySalary: yearly / 12, weeklyHours: hours });
+const jgHourly = (yearly: number, hours: number) => Number(jgHourlyRes(yearly, hours).primary.value);
+const JG_HOURLY_TABLE = [40000, 50000, 60000, 75000]
+  .map((y) => `| ${eur0(y)} | ${JG_HOURS.map((h) => eur(jgHourly(y, h))).join(' | ')} |`)
+  .join('\n');
+const JG_EX_YEAR = 54000;
+const JG_EX_HOURS = 39;
+const JG_EX_MONTH_HOURS = num(jgHourlyRes(JG_EX_YEAR, JG_EX_HOURS), 'avgHours');
+const JG_EX_HOURLY = jgHourly(JG_EX_YEAR, JG_EX_HOURS);
+const JG_EX_WRONG = Number(calculateHourlyWage({ monthlySalary: jgMonthly(JG_EX_YEAR, '13'), weeklyHours: JG_EX_HOURS }).primary.value);
+const JG_MINDESTLOHN_YEAR = MINDESTLOHN_2026 * 40 * 52;
 
 // ---------------------------------------------------------------------------
 // Krankengeld (Netto per Brutto-Netto-Rechner, Steuerklasse 1)
@@ -186,6 +210,34 @@ const GE_TABLE = [3000, 3800, 4500]
   .join('\n');
 const GE_200_NET = netMonthly(3800 + 200) - netMonthly(3800);
 const GE_REAL = ((1.05 / 1.02) - 1) * 100;
+// Netto-Ziel rückwärts: welches Brutto-Plus bringt X € mehr netto? (Bisektion über den Brutto-Netto-Rechner)
+const GE_BASE = 3800;
+const GE_BASE_NET = netMonthly(GE_BASE);
+function geGrossForNet(netPlus: number): number {
+  let lo = 0;
+  let hi = netPlus * 4;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (netMonthly(GE_BASE + mid) - GE_BASE_NET < netPlus) lo = mid; else hi = mid;
+  }
+  return Math.ceil(hi);
+}
+const GE_TARGETS = [100, 150, 200, 300].map((t) => {
+  const gross = geGrossForNet(t);
+  return { t, gross, pct: (gross / GE_BASE) * 100 };
+});
+const GE_TARGET_TABLE = GE_TARGETS.map((x) => `| +${eur0(x.t)} | +${eur0(x.gross)} | ${formatPercent(x.pct, 1)} | ${eur(GE_BASE + x.gross)} |`).join('\n');
+const GE_150 = GE_TARGETS.find((x) => x.t === 150)!;
+// +200 € brutto je Steuerklasse
+function netMonthlyClass(gross: number, taxClass: string): number {
+  return Number(calculateBruttoNetto({ ...BN_BASE, taxClass, grossSalary: gross, period: 'month' }).primary.value);
+}
+const GE_CLASS = ['1', '3', '4', '5'].map((tc) => ({ tc, plus: netMonthlyClass(GE_BASE + 200, tc) - netMonthlyClass(GE_BASE, tc) }));
+const geClass = (tc: string) => GE_CLASS.find((x) => x.tc === tc)!.plus;
+// 50 € Sachbezug (§ 8 Abs. 2 Satz 11 EStG) gegen 50 € Gehaltserhöhung
+const GE_50_NET = netMonthly(GE_BASE + 50) - GE_BASE_NET;
+const geEmployer = (gross: number) => num(calculateBruttoNetto({ ...BN_BASE, grossSalary: gross, period: 'month' }), 'employerTotal');
+const GE_50_EMPLOYER = geEmployer(GE_BASE + 50) - geEmployer(GE_BASE);
 
 // ---------------------------------------------------------------------------
 // Stundenlohn / Mindestlohn
@@ -390,6 +442,27 @@ export const ARBEIT_PAGE_CONTENT: PageContentMap = {
           '- **Erstes Jahr:** Wer im Lauf des Jahres anfängt, bekommt Sonderzahlungen oft nur anteilig.\n' +
           '- **Stichtag und Rückzahlung:** Manche Verträge zahlen das 13. Gehalt nur, wenn Sie am Stichtag noch beschäftigt sind.',
       },
+      {
+        title: 'Netto bei 12 und 13 Gehältern im Vergleich',
+        content:
+          `Berechnet mit dem Brutto-Netto-Rechner für 2026: Steuerklasse 1, keine Kinder, ohne Kirchensteuer, gesetzlich versichert mit 2,9 % Zusatzbeitrag, ganzjährig beschäftigt. Das 13. Gehalt netto ist das Jahresnetto abzüglich zwölf regulärer Monatsnettos.\n\n| Jahresbrutto | Netto/Monat bei 12 Gehältern | Netto/Monat bei 13 Gehältern | 13. Gehalt netto | Jahresnetto |\n| --- | --- | --- | --- | --- |\n${JG_NET_TABLE}\n\n` +
+          `Am Jahresende kommt in beiden Modellen dasselbe Netto heraus, bei 50.000 € sind es ${eur(JG_NET_50.year)}. Mit 13 Gehältern sehen Sie jeden Monat ${eur(JG_NET_50.net12 - JG_NET_50.reg13)} weniger auf dem Konto, dafür kommen mit der Sonderzahlung einmal ${eur(JG_NET_50.extra13)} dazu. ` +
+          (JG_NET_50.extra13 < JG_NET_50.reg13
+            ? `Vom 13. Gehalt bleibt weniger übrig als von einem regulären Monat, weil es vollständig mit Ihrem Grenzsteuersatz belastet wird, also mit dem Satz für die obersten Euro Ihres Einkommens. `
+            : '') +
+          'Planen Sie feste Ausgaben wie Miete und Sparraten deshalb mit dem regulären Monatsnetto, nicht mit einem Zwölftel des Jahresnettos.',
+      },
+      {
+        title: 'Jahresgehalt in Stundenlohn umrechnen',
+        content:
+          `Für den Stundenlohn zählt das volle Jahresbrutto, gleich in wie vielen Raten es ausgezahlt wird. Gerechnet wird wie im Stundenlohnrechner mit 13 Wochen pro Quartal, das sind 52 Wochen im Jahr. Beispiel mit ${eur0(JG_EX_YEAR)} Jahresbrutto und ${JG_EX_HOURS} Wochenstunden:\n\n` +
+          `- **Schritt 1:** Jahresbrutto durch 12 teilen: ${eur0(JG_EX_YEAR)} / 12 = ${eur(JG_EX_YEAR / 12)}.\n` +
+          `- **Schritt 2:** Stunden pro Monat: ${JG_EX_HOURS} × 13 / 3 = ${formatNumber(JG_EX_MONTH_HOURS, 2)} Stunden.\n` +
+          `- **Schritt 3:** ${eur(JG_EX_YEAR / 12)} / ${formatNumber(JG_EX_MONTH_HOURS, 2)} = **${eur(JG_EX_HOURLY)} pro Stunde**.\n\n` +
+          `**Häufiger Fehler:** Wer bei 13 Gehältern das reguläre Monatsgehalt von ${eur(jgMonthly(JG_EX_YEAR, '13'))} durch die Monatsstunden teilt, kommt nur auf ${eur(JG_EX_WRONG)} und rechnet sich um ${eur(JG_EX_HOURLY - JG_EX_WRONG)} pro Stunde ärmer.\n\n` +
+          `| Jahresbrutto | ${JG_HOURS.map((h) => `${h} Std./Woche`).join(' | ')} |\n| --- | --- | --- | --- |\n${JG_HOURLY_TABLE}\n\n` +
+          `Bezahlter Urlaub und Feiertage sind darin nicht herausgerechnet. Zum Vergleich: Der gesetzliche Mindestlohn von ${eur(MINDESTLOHN_2026)} (2026) entspricht bei 40 Wochenstunden einem Jahresbrutto von ${eur0(JG_MINDESTLOHN_YEAR)}.`,
+      },
     ],
     faqs: [
       {
@@ -399,6 +472,14 @@ export const ARBEIT_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wird das 13. Gehalt höher besteuert als ein normales Monatsgehalt?',
         answer: `Im Auszahlungsmonat sieht der Abzug höher aus, weil das 13. Gehalt als sonstiger Bezug mit der Jahreslohnsteuer berechnet wird. Über das Jahr zahlen Sie aber dieselbe Einkommensteuer, als wäre das Geld gleichmäßig verteilt worden. Liegt Ihr Jahresgehalt über der Beitragsbemessungsgrenze der Krankenversicherung (2026: ${eur0(BBG_KV_YEAR)}), bleibt das 13. Gehalt ganz oder teilweise frei von Kranken- und Pflegebeiträgen.`,
+      },
+      {
+        question: 'Wie viel bleibt vom 13. Gehalt netto bei 60.000 € Jahresgehalt?',
+        answer: `Bei 13 Gehältern beträgt das 13. Gehalt ${eur(JG_NET_60.gross13)} brutto. Davon bleiben in Steuerklasse 1 ohne Kinder 2026 rechnerisch ${eur(JG_NET_60.extra13)} netto, ein regulärer Monat bringt ${eur(JG_NET_60.reg13)}. Zusammen ergibt das ${eur(JG_NET_60.year)} im Jahr, bis auf Rundungscents so viel wie bei zwölf Monatsgehältern von je ${eur(JG_NET_60.net12)} netto.`,
+      },
+      {
+        question: 'Wie viel Stundenlohn sind 60.000 € brutto im Jahr?',
+        answer: `Bei 40 Wochenstunden sind es ${eur(jgHourly(60000, 40))} brutto pro Stunde, bei 38 Wochenstunden ${eur(jgHourly(60000, 38))} und bei 35 Wochenstunden ${eur(jgHourly(60000, 35))}. Das gilt bei 12 wie bei 13 oder 14 Gehältern, denn gerechnet wird mit dem Jahresbrutto geteilt durch 52 Wochen und die vereinbarten Wochenstunden.`,
       },
     ],
   },
@@ -709,6 +790,17 @@ export const ARBEIT_PAGE_CONTENT: PageContentMap = {
         content:
           `Ob Sie sich mit der Erhöhung mehr leisten können, zeigt die reale Steigerung: (1 + Erhöhung) ÷ (1 + Inflationsrate) − 1. Beispiel: 5 % mehr Gehalt bei 2 % Inflation ergeben real ${formatPercent(GE_REAL, 2)}, nicht 3 %. Liegt die Erhöhung unter der Inflationsrate, sinkt Ihre Kaufkraft trotz höherem Brutto. Als Inflationsrate nehmen Sie den Wert für den Zeitraum seit Ihrer letzten Erhöhung, nicht nur den des letzten Monats.`,
       },
+      {
+        title: 'Vom Netto-Wunsch zur Verhandlungsforderung',
+        content:
+          `In der Verhandlung geht es um Brutto, Ihr Bedarf entsteht aber netto, etwa weil die Miete steigt. So rechnen Sie zurück, Beispiel ${eur0(GE_BASE)} brutto, Steuerklasse 1, keine Kinder, 2026:\n\n` +
+          `1. **Heutiges Netto bestimmen:** Laut Brutto-Netto-Rechner sind das ${eur(GE_BASE_NET)} im Monat.\n` +
+          `2. **Netto-Ziel festlegen:** zum Beispiel ${eur0(GE_150.t)} mehr im Monat.\n` +
+          `3. **Brutto-Plus ermitteln:** Dafür sind rund ${eur0(GE_150.gross)} brutto mehr nötig, also ${formatPercent(GE_150.pct, 1)}.\n` +
+          '4. **Forderung formulieren:** Nennen Sie in der Verhandlung den Prozentsatz oder das neue Monatsbrutto und setzen Sie den Einstieg etwas darüber, damit Spielraum zum Nachgeben bleibt.\n\n' +
+          `| Netto-Ziel pro Monat | nötiges Brutto-Plus | Erhöhung | neues Monatsbrutto |\n| --- | --- | --- | --- |\n${GE_TARGET_TABLE}\n\n` +
+          'Faustregel: Für jeden Euro netto müssen Sie in diesem Bereich knapp zwei Euro brutto verlangen. Mit dem Rechner oben prüfen Sie anschließend, was der Prozentsatz auf das Jahr gerechnet ausmacht.',
+      },
     ],
     faqs: [
       {
@@ -718,6 +810,14 @@ export const ARBEIT_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Habe ich einen Anspruch auf eine Gehaltserhöhung?',
         answer: `Einen allgemeinen gesetzlichen Anspruch gibt es nicht. Ausnahmen: Tarifverträge mit festen Erhöhungen oder Stufenaufstiegen, der Gleichbehandlungsgrundsatz, wenn der Arbeitgeber Erhöhungen nach einer allgemeinen Regel verteilt und Sie ohne sachlichen Grund ausnimmt, und der Mindestlohn, der am 1. Januar 2027 von ${eur(MINDESTLOHN_2026)} auf ${eur(MINDESTLOHN_2027)} steigt.`,
+      },
+      {
+        question: 'Bringt dieselbe Gehaltserhöhung in jeder Steuerklasse gleich viel netto?',
+        answer: `Nein, jedenfalls nicht auf der monatlichen Abrechnung. 200 € mehr auf ${eur0(GE_BASE)} brutto ergeben 2026 ohne Kinder in Steuerklasse 1 und 4 je ${eur(geClass('1'))}, in Steuerklasse 3 ${eur(geClass('3'))} und in Steuerklasse 5 nur ${eur(geClass('5'))} netto mehr. Bei Ehepaaren ist das aber nur der Lohnsteuerabzug: Die endgültige Steuer ergibt sich aus der Zusammenveranlagung beider Einkommen, sodass sich ein Teil des Unterschieds mit der Steuererklärung ausgleicht.`,
+      },
+      {
+        question: 'Ist ein Sachbezug von 50 € besser als 50 € mehr Gehalt?',
+        answer: `Netto meist ja. Sachbezüge wie ein Tankgutschein bleiben bis 50 € im Monat steuer- und beitragsfrei (§ 8 Abs. 2 Satz 11 EStG), Gutscheine allerdings nur, wenn sie zusätzlich zum ohnehin geschuldeten Lohn gezahlt werden. 50 € mehr Gehalt bringen bei ${eur0(GE_BASE)} brutto in Steuerklasse 1 nur ${eur(GE_50_NET)} netto und kosten den Arbeitgeber mit seinen Sozialbeiträgen ${eur(GE_50_EMPLOYER)}. Dafür erhöht nur die echte Gehaltserhöhung künftige prozentuale Erhöhungen, Rentenansprüche und Lohnersatzleistungen wie das Arbeitslosengeld.`,
       },
     ],
   },

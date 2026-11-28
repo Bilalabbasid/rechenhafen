@@ -2,6 +2,11 @@ import { CalculatorDefinition, CalculationResult } from '@/types/calculator';
 import { formatMeasure, formatCurrency, formatPercent } from '@/lib/formatters';
 import { calculateZollCmConversion, calculateTimeConversion } from '@/lib/calculators/einheiten';
 
+/** Display label for a unit id in result sentences ("kmh" → "km/h"), instead of upper-casing the id. */
+const UNIT_LABELS: Record<string, string> = { kg: 'kg', g: 'g', mg: 'mg', t: 't', lbs: 'lb', oz: 'oz', bar: 'bar', psi: 'PSI', pa: 'Pa', hpa: 'hPa', mpa: 'MPa', torr: 'Torr', kmh: 'km/h', ms: 'm/s', mph: 'mph', kn: 'Knoten', mach: 'Mach', l: 'Liter', ml: 'ml', m3: 'm³', usgal: 'US-Gallonen', ukgal: 'UK-Gallonen', floz: 'fl oz', ha: 'ha', m2: 'm²', km2: 'km²', a: 'Ar', acre: 'Acres', sqft: 'sq ft', kwh: 'kWh', j: 'J', kj: 'kJ', mj: 'MJ', kcal: 'kcal', btu: 'BTU', ps: 'PS', kw: 'kW', w: 'W', hp: 'hp', gb: 'GB', mb: 'MB', tb: 'TB', gib: 'GiB', byte: 'Byte', nm: 'Nm', ftlb: 'ft-lb', inlb: 'in-lb', kpm: 'kpm', n: 'N', mn: 'MN', kp: 'kp', lbf: 'lbf', l100km: 'l/100 km', usmpg: 'MPG (US)', ukmpg: 'MPG (UK)', kml: 'km/l', gcm3: 'g/cm³', kgm3: 'kg/m³', lbcuft: 'lb/cu ft', lbcuin: 'lb/cu in', msv: 'mSv', usv: 'µSv', sv: 'Sv', rem: 'rem', mpas: 'mPa·s', pas: 'Pa·s', cp: 'cP', poise: 'P' };
+const unitLabel = (unit: unknown): string => UNIT_LABELS[String(unit ?? '')] ?? String(unit ?? '');
+
+
 // ---------------------------------------------------------------------------
 // Gemeinsame Annahmen für Berechnung UND Kurzreferenz-Tabellen.
 // Die Tabellen werden aus denselben Werten erzeugt wie das Rechnerergebnis,
@@ -546,7 +551,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'oz', label: 'Unzen (oz)', value: oz, formattedValue: formatMeasure(oz, 2) + ' oz' },
           { id: 'tonnes', label: 'Tonnen (t)', value: t, formattedValue: formatMeasure(t, 6) + ' t' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(kg, 3) + ' kg (' + formatMeasure(g, 1) + ' g, ' + formatMeasure(lbs, 2) + ' lbs oder ' + formatMeasure(oz, 1) + ' oz).',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(kg, 3) + ' kg (' + formatMeasure(g, 1) + ' g, ' + formatMeasure(lbs, 2) + ' lbs oder ' + formatMeasure(oz, 1) + ' oz).',
       };
     },
     formula: "1 lb = 0,45359237 kg; 1 oz = 28,3495 g; 1 t = 1.000 kg",
@@ -656,7 +661,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'mpa', label: 'Megapascal (MPa = N/mm²)', value: mpa, formattedValue: formatMeasure(mpa, 4) + ' MPa' },
           { id: 'torr', label: 'Torr / mm Quecksilbersäule (mmHg)', value: torr, formattedValue: formatMeasure(torr, 1) + ' Torr' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(bar, 3) + ' bar bzw. ' + formatMeasure(psi, 2) + ' PSI (' + formatMeasure(hpa, 0) + ' hPa).',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(bar, 3) + ' bar bzw. ' + formatMeasure(psi, 2) + ' PSI (' + formatMeasure(hpa, 0) + ' hPa).',
       };
     },
     formula: "1 bar = 100.000 Pa = 14,5038 PSI; 1 PSI ≈ 0,068947 bar; 1 bar = 750,06 Torr",
@@ -760,7 +765,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'kn', label: 'Knoten (Seemeilen/h)', value: kn, formattedValue: formatMeasure(kn, 2) + ' kn' },
           { id: 'mach', label: 'Machzahl (Schallgeschwindigkeit)', value: mach, formattedValue: 'Mach ' + formatMeasure(mach, 3) },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen ' + formatMeasure(kmh, 1) + ' km/h, ' + formatMeasure(ms, 2) + ' m/s, ' + formatMeasure(mph, 1) + ' mph und ' + formatMeasure(kn, 1) + ' Knoten.',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen ' + formatMeasure(kmh, 1) + ' km/h, ' + formatMeasure(ms, 2) + ' m/s, ' + formatMeasure(mph, 1) + ' mph und ' + formatMeasure(kn, 1) + ' Knoten.',
       };
     },
     formula: "km/h = m/s × 3,6; m/s = km/h / 3,6; 1 mph = 1,609344 km/h; 1 Knoten = 1,852 km/h",
@@ -873,7 +878,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'usgal', label: 'US Gallonen (gal)', value: usgal, formattedValue: formatMeasure(usgal, 2) + ' gal' },
           { id: 'floz', label: 'US Fluid Ounces (fl oz)', value: floz, formattedValue: formatMeasure(floz, 1) + ' fl oz' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(liters, 2) + ' Litern (' + formatMeasure(m3, 3) + ' m³ bzw. ' + formatMeasure(usgal, 2) + ' US-Gallonen).',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(liters, 2) + ' Litern (' + formatMeasure(m3, 3) + ' m³ bzw. ' + formatMeasure(usgal, 2) + ' US-Gallonen).',
       };
     },
     formula: "1 m³ = 1.000 l; 1 US gal = 3,78541 l; 1 UK gal = 4,54609 l; 1 US fl oz = 29,5735 ml",
@@ -983,7 +988,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'acre', label: 'Acres (ac)', value: acre, formattedValue: formatMeasure(acre, 3) + ' Acres' },
           { id: 'km2', label: 'Quadratkilometer (km²)', value: km2, formattedValue: formatMeasure(km2, 6) + ' km²' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(m2, 1) + ' m² (' + formatMeasure(ha, 2) + ' ha bzw. ' + formatMeasure(acre, 2) + ' Acres).',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(m2, 1) + ' m² (' + formatMeasure(ha, 2) + ' ha bzw. ' + formatMeasure(acre, 2) + ' Acres).',
       };
     },
     formula: "1 ha = 10.000 m² = 100 Ar; 1 km² = 100 ha = 1.000.000 m²; 1 Acre ≈ 4.046,86 m²",
@@ -1093,7 +1098,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'kcal', label: 'Kilokalorien (kcal)', value: kcal, formattedValue: formatMeasure(kcal, 1) + ' kcal' },
           { id: 'btu', label: 'British Thermal Units (BTU)', value: btu, formattedValue: formatMeasure(btu, 1) + ' BTU' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(kwh, 3) + ' kWh (' + formatMeasure(mj, 2) + ' MJ bzw. ' + formatMeasure(kcal, 0) + ' kcal).',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(kwh, 3) + ' kWh (' + formatMeasure(mj, 2) + ' MJ bzw. ' + formatMeasure(kcal, 0) + ' kcal).',
       };
     },
     formula: "1 kWh = 3,6 MJ = 3.600.000 J; 1 kcal = 4.184 J; 1 BTU ≈ 1.055 J",
@@ -1191,7 +1196,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'hp', label: 'Mechanical Horsepower (hp)', value: hp, formattedValue: formatMeasure(hp, 1) + ' hp' },
           { id: 'watt', label: 'Watt (W)', value: w, formattedValue: formatMeasure(w, 0) + ' W' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(kw, 2) + ' kW bzw. ' + formatMeasure(ps, 1) + ' PS (' + formatMeasure(hp, 1) + ' hp).',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(kw, 2) + ' kW bzw. ' + formatMeasure(ps, 1) + ' PS (' + formatMeasure(hp, 1) + ' hp).',
       };
     },
     formula: "1 kW ≈ 1,35962 PS; 1 PS = 735,49875 Watt; 1 hp ≈ 1,01387 PS",
@@ -1211,7 +1216,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
     },
     content: {
       intro: 'Dieser Leistungskonverter rechnet mechanische und elektrische Leistung zwischen Watt (W), Kilowatt (kW) und Pferdestärken (PS / hp) um.',
-      details: 'In Deutschland gilt nach DIN 66036: 1 metrische PS = exakt 735,49875 Watt ≈ 0,7355 kW. Umgekehrt entspricht 1 kW exakt 1,35962 PS. Die angloamerikanische Mechanical Horsepower (hp) ist mit ca. 745,7 Watt minimal größer.',
+      details: 'In Deutschland gilt nach DIN 66036: 1 metrische PS = exakt 735,49875 Watt ≈ 0,7355 kW. Umgekehrt entspricht 1 kW rund 1,35962 PS. Die angloamerikanische Mechanical Horsepower (hp) ist mit ca. 745,7 Watt minimal größer.',
     },
     faqs: [
       { question: 'Wie rechnet man kW im Auto-Fahrzeugschein schnell im Kopf in PS um?', answer: 'Multiplizieren Sie die kW-Zahl mit 1,36 (z. B. 110 kW × 1,36 ≈ 150 PS).' },
@@ -1301,7 +1306,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'tb', label: 'Terabyte (TB)', value: tb, formattedValue: formatMeasure(tb, 4) + ' TB' },
           { id: 'bits', label: 'Bits Gesamtanzahl', value: bytes * 8, formattedValue: formatMeasure(bytes * 8, 0) + ' Bits' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen ' + formatMeasure(gb, 2) + ' GB dezimal (Herstellerangabe) bzw. ' + formatMeasure(gib, 2) + ' GiB im Betriebssystem Windows.',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen ' + formatMeasure(gb, 2) + ' GB dezimal (Herstellerangabe) bzw. ' + formatMeasure(gib, 2) + ' GiB im Betriebssystem Windows.',
       };
     },
     formula: "Dezimal (SI): 1 GB = 1.000 MB = 10⁹ Byte; Binär (IEC): 1 GiB = 1.024 MiB = 2³⁰ Byte",
@@ -1525,7 +1530,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'inlb', label: 'Inch-Pounds (in-lb)', value: inlb, formattedValue: formatMeasure(inlb, 1) + ' in-lb' },
           { id: 'kpm', label: 'Kilopondmeter (kpm)', value: kpm, formattedValue: formatMeasure(kpm, 2) + ' kpm' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(nm, 2) + ' Nm bzw. ' + formatMeasure(ftlb, 2) + ' ft-lb.',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(nm, 2) + ' Nm bzw. ' + formatMeasure(ftlb, 2) + ' ft-lb.',
       };
     },
     formula: "1 Nm ≈ 0,737562 ft-lb; 1 ft-lb ≈ 1,35582 Nm; 1 kpm ≈ 9,80665 Nm",
@@ -1548,7 +1553,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
       details: '1 Newtonmeter (Nm) ist das Drehmoment, das eine Kraft von 1 Newton bei einem Hebelarm von 1 Meter erzeugt. 1 Foot-Pound (ft-lb) entspricht ca. 1,3558 Nm; 1 Nm entspricht ca. 0,7376 ft-lb.',
     },
     faqs: [
-      { question: 'Mit wie viel Drehmoment zieht man Alufelgen beim Auto an?', answer: 'Bei den meisten PKW liegt das vorgeschriebene Anzugsdrehmoment mit dem Drehmomentschlüssel zwischen 110 und 130 Newtonmetern (Herstellerangaben im Handbuch beachten!).' },
+      { question: 'Mit wie viel Drehmoment zieht man Alufelgen beim Auto an?', answer: 'Das richtige Anzugsdrehmoment steht in der Betriebsanleitung des Fahrzeugs oder im Felgengutachten und unterscheidet sich je nach Modell und Radschraube. Ziehen Sie die Radschrauben über Kreuz mit dem Drehmomentschlüssel an und prüfen Sie sie nach den ersten rund 50 km noch einmal. Mit diesem Rechner übertragen Sie den Wert, falls Ihr Schlüssel in ft-lb skaliert ist.' },
       { question: 'Wie hängt das Drehmoment mit der Motorleistung zusammen?', answer: 'Leistung in kW = (Drehmoment in Nm · Drehzahl in U/min) / 9549. Bei gleicher Drehzahl erzeugt mehr Drehmoment direkt mehr mechanische Leistung.' },
     ],
     relatedSlugs: ['drehzahl-umfangsgeschwindigkeit-rechner', 'leistung-umrechner', 'kraft-umrechner', 'reifen-abrollumfang-rechner'],
@@ -1629,7 +1634,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'lbf', label: 'Pound-force (lbf)', value: lbf, formattedValue: formatMeasure(lbf, 2) + ' lbf' },
           { id: 'kp', label: 'Kilopond (kp)', value: kp, formattedValue: formatMeasure(kp, 2) + ' kp' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(kn, 2) + ' kN (' + formatMeasure(n, 0) + ' N). Dies entspricht der Gewichtskraft von ca. ' + formatMeasure(tonnesWeight, 2) + ' Tonnen.',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(kn, 2) + ' kN (' + formatMeasure(n, 0) + ' N). Dies entspricht der Gewichtskraft von ca. ' + formatMeasure(tonnesWeight, 2) + ' Tonnen.',
       };
     },
     formula: "1 N = 1 kg × m/s²; 1 kN = 1.000 N; 1 kp = 9,80665 N; 1 lbf ≈ 4,44822 N",
@@ -1739,7 +1744,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'ukmpg', label: 'UK Miles per Gallon (MPG)', value: ukmpg, formattedValue: formatMeasure(ukmpg, 1) + ' MPG (UK)' },
           { id: 'kml', label: 'Reichweite pro Liter', value: kml, formattedValue: formatMeasure(kml, 2) + ' km/l' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(l100km, 2) + ' l/100km (' + formatMeasure(usmpg, 1) + ' US MPG bzw. ' + formatMeasure(kml, 2) + ' km pro Liter).',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(l100km, 2) + ' l/100km (' + formatMeasure(usmpg, 1) + ' US MPG bzw. ' + formatMeasure(kml, 2) + ' km pro Liter).',
       };
     },
     formula: "US MPG = 235,215 / (l/100km); l/100km = 235,215 / US MPG; km/l = 100 / (l/100km)",
@@ -2036,8 +2041,8 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
     shortName: "Zoll-in-cm-Rechner",
     category: "einheiten",
     subcategory: "Geometrische Maße",
-    metaTitle: 'Zoll in cm Rechner: Inch ↔ Zentimeter umrechnen',
-    metaDescription: 'Zoll und Zentimeter sofort umrechnen: 1 Zoll = exakt 2,54 cm. Mit cm-in-Zoll-Umrechnung, Tabelle und Bildschirmmaßen für Fernseher und Monitore.',
+    metaTitle: 'Zoll in cm umrechnen: 1 Zoll = 2,54 cm (mit Tabelle)',
+    metaDescription: 'Zoll und Zentimeter sofort umrechnen: 1 Zoll = 2,54 cm, 12 Zoll = 30,48 cm, ein 55-Zoll-Fernseher hat 139,7 cm Diagonale. Mit Tabelle.',
     h1: 'Zoll in cm umrechnen – Inch ↔ Zentimeter Rechner',
     shortDescription: 'Konvertiert Zoll (Inch) in cm und umgekehrt, ermittelt exakte 16:9 Bildschirmabmessungen und Displayflächen.',
     searchKeywords: ["zoll in cm rechner inch umrechnen","fernseher zoll in cm bildschirmdiagonale","cm in zoll umrechner","display breite hoehe 16 zu 9 zoll","1 zoll wieviel cm 2 54"],
@@ -2117,8 +2122,8 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
     shortName: "Zeit Umrechner",
     category: "einheiten",
     subcategory: "Alltag & Kalender",
-    metaTitle: 'Zeit umrechnen: Sekunden, Minuten, Stunden, Tage & Jahre',
-    metaDescription: 'Sekunden, Minuten, Stunden, Tage, Wochen und Jahre sofort umrechnen. Mit allen Ergebnissen auf einen Blick, Formeln und verständlicher Zeitdarstellung.',
+    metaTitle: 'Zeit umrechnen: Sekunden in Minuten, Stunden & Tage',
+    metaDescription: 'Sekunden, Minuten, Stunden, Tage, Wochen und Jahre umrechnen. Beispiel: 43.000 Sekunden sind 11 Std. 56 Min. 40 Sek.; ein Tag hat 86.400 Sekunden.',
     h1: 'Zeit-Umrechner: Sekunden, Minuten, Stunden, Tage & Jahre',
     shortDescription: 'Konvertiert Zeiteinheiten exakt zwischen Sekunden, Minuten, Stunden, Tagen, Wochen und Umrechnungsjahren inklusive zusammengesetzter Zeitdarstellung.',
     searchKeywords: ["zeit umrechner sekunden minuten stunden tage","stunden in sekunden umrechnen 3600","dezimalstunden in stunden und minuten","tage in stunden umrechnen rechner","zeit umrechnen jahre sekunden"],
@@ -2268,7 +2273,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'lbcuft', label: 'Pounds per cubic foot (lb/ft³)', value: lbcuft, formattedValue: formatMeasure(lbcuft, 2) + ' lb/cu ft' },
           { id: 'waterComp', label: 'Vergleich zu flüssigem Wasser (1,0 g/cm³)', value: gcm3, formattedValue: gcm3 > 1.0 ? formatMeasure(gcm3, 2) + '-mal schwerer als Wasser (sinkt)' : 'leichter als Wasser (schwimmt)' },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen genau ' + formatMeasure(gcm3, 3) + ' g/cm³ bzw. ' + formatMeasure(kgm3, 0) + ' kg/m³ (' + formatMeasure(lbcuft, 1) + ' lb/cu ft).',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen genau ' + formatMeasure(gcm3, 3) + ' g/cm³ bzw. ' + formatMeasure(kgm3, 0) + ' kg/m³ (' + formatMeasure(lbcuft, 1) + ' lb/cu ft).',
       };
     },
     formula: "1 g/cm³ = 1.000 kg/m³ = 1 kg/l = 62,428 lb/cu ft; ρ = m / V",
@@ -2375,10 +2380,10 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
     },
     content: {
       intro: 'Dieser Rechner verknüpft Rotationsdrehzahl in U/min mit dem Außendurchmesser zur Berechnung der Umfangs- und Schnittgeschwindigkeit in m/s für Sägeblätter, Bohrer und Fräser.',
-      details: 'Umfangsgeschwindigkeit v = (pi · d · n) / 60. Ein Trennschleifer (Flex) mit 230-mm-Scheibe bei 6.600 U/min erreicht eine Umfangsgeschwindigkeit von ca. 80 m/s (knapp 290 km/h) an den Schleifkörnern.',
+      details: 'Umfangsgeschwindigkeit v in m/s = (π · d · n) / 60.000 mit d in mm und n in U/min. Ein Trennschleifer (Flex) mit 230-mm-Scheibe bei 6.600 U/min erreicht eine Umfangsgeschwindigkeit von ca. 80 m/s (knapp 290 km/h) an den Schleifkörnern.',
     },
     faqs: [
-      { question: 'Warum ist die maximale Schnittgeschwindigkeit bei Werkzeugen strikt begrenzt?', answer: 'Überschreitet die Fliehkraft die Festigkeit der Scheibe, kann sie explosionsartig bersten; die Berufsgenossenschaft begrenzt Trennscheiben typisch auf max. 80 m/s.' },
+      { question: 'Warum ist die maximale Schnittgeschwindigkeit bei Werkzeugen strikt begrenzt?', answer: 'Überschreitet die Fliehkraft die Festigkeit der Scheibe, kann sie explosionsartig bersten; die zulässige Umfangsgeschwindigkeit ist deshalb auf jeder Scheibe aufgedruckt, bei Trennscheiben für Winkelschleifer meist 80 m/s.' },
       { question: 'Wie berechnet man die optimale Drehzahl für einen Bohrer in Metall?', answer: 'Drehzahl n = (Schnittgeschwindigkeit v_c in m/min · 1.000) / (pi · Bohrerdurchmesser d in mm).' },
     ],
     relatedSlugs: ['geschwindigkeit-umrechner', 'drehmoment-umrechner', 'leistung-umrechner'],
@@ -2684,7 +2689,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'rem', label: 'Rem (historisch)', value: rem, formattedValue: formatMeasure(rem, 3) + ' rem' },
           { id: 'context', label: 'Medizinische & alltägliche Einordnung', value: 0, formattedValue: comparison },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen ' + formatMeasure(msv, 3) + ' mSv (' + formatMeasure(usv, 1) + ' µSv). ' + comparison + '.',
+        summaryText: formatMeasure(val, 4) + ' ' + unitLabel(unit) + ' entsprechen ' + formatMeasure(msv, 3) + ' mSv (' + formatMeasure(usv, 1) + ' µSv). ' + comparison + '.',
       };
     },
     formula: "1 Sv = 1.000 mSv = 1.000.000 µSv = 100 rem; 1 Bq = 1 Zerfall/s; 1 Ci = 3,7 × 10¹⁰ Bq",
@@ -2776,7 +2781,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
       // Typische Vergleichsflüssigkeiten:
       let example = 'Vergleichbar mit leichtem Motoröl';
       if (mpas <= 1.2) example = 'Vergleichbar mit Wasser bei 20°C (ca. 1,0 mPa·s)';
-      else if (mpas <= 10) example = 'Vergleichbar mit Milch oder leichtem Speiseöl (ca. 3-10 mPa·s)';
+      else if (mpas <= 10) example = 'Etwas zähflüssiger als Wasser, etwa wie Milch (ca. 2 mPa·s bei Raumtemperatur)';
       else if (mpas <= 150) example = 'Vergleichbar mit Olivenöl (ca. 80 mPa·s) oder SAE 30 Motoröl';
       else if (mpas <= 1500) example = 'Vergleichbar mit flüssigem Honig oder Glycerin (ca. 1.000-1.500 mPa·s)';
       else if (mpas <= 10000) example = 'Vergleichbar mit Mayonnaise oder Wandfarbe';
@@ -2789,7 +2794,7 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
           { id: 'pas', label: 'Pascalsekunden (Pa·s)', value: pas, formattedValue: formatMeasure(pas, 4) + ' Pa·s' },
           { id: 'comparison', label: 'Praktischer Alltagsvergleich', value: 0, formattedValue: example },
         ],
-        summaryText: val + ' ' + String(unit || '').toUpperCase() + ' entsprechen ' + formatMeasure(mpas, 1) + ' mPa·s (exakt gleich ' + formatMeasure(cp, 1) + ' Centipoise). ' + example + '.',
+        summaryText: formatMeasure(val, 3) + ' ' + (({ mpas: 'mPa·s', pas: 'Pa·s', cp: 'cP', poise: 'P' } as Record<string, string>)[unit] ?? 'mPa·s') + ' entsprechen ' + formatMeasure(mpas, 1) + ' mPa·s (exakt gleich ' + formatMeasure(cp, 1) + ' Centipoise). ' + example + '.',
       };
     },
     formula: "1 mPa·s = 1 cP (Centipoise); 1 Pa·s = 1.000 mPa·s = 10 Poise; ν = η / ρ",
@@ -2909,11 +2914,11 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
                 }
           ],
           "steps": [
-                "UK = (42 - 31,5) × 0,75 = 8,0",
-                "US Men = 8,0 + 0,5 = 8,5",
-                "Fußlänge = (40,5 × 2) / 3 = 27,0 cm"
+                "UK = (42 - 31,5) × 0,75 = 7,875 ≈ 7,9",
+                "US Men = 7,875 + 0,5 = 8,375 ≈ 8,4",
+                "Fußlänge = (42 - 1,5) × 2 / 3 = 27,0 cm"
           ],
-          "result": "US 8.5 / UK 8.0 (27,0 cm Fußlänge)"
+          "result": "US 8,4 / UK 7,9 (27,0 cm Fußlänge)"
     },
     content: {
       intro: 'Dieser Größenumrechner gleicht Schuhgrößen zwischen EU (Paris-Stich), US, UK und Fußlänge in Zentimetern (Mondopoint) ab.',
@@ -2932,8 +2937,8 @@ export const EXTRA_EINHEITEN_KOCHEN: CalculatorDefinition[] = [
     shortName: "Papierformat DIN",
     category: "einheiten",
     subcategory: "Geometrische Maße",
-    metaTitle: 'Papierformat Rechner – DIN A0 bis A8 Maße',
-    metaDescription: 'Berechnen Sie die exakten Abmessungen in Millimetern und Zentimetern für DIN A4, A3, A5 etc. nach DIN 476 / ISO 216 sowie das Blattgewicht nach Grammatur und Blattanzahl.',
+    metaTitle: 'DIN A4 Maße & alle Papierformate von A0 bis A8',
+    metaDescription: 'DIN A4 ist 210 × 297 mm, A3 297 × 420 mm, A5 148 × 210 mm: alle A-Formate nach ISO 216 in mm und cm, dazu das Blattgewicht aus Grammatur und Anzahl.',
     h1: 'Papierformat Rechner – DIN A Maße & Briefgewicht berechnen',
     shortDescription: 'Berechnet DIN A0 bis A8 Abmessungen in mm und Blattgewicht.',
     searchKeywords: ["papierformat din rechner din a4 maße mm cm","din a3 din a5 masse tabelle","briefgewicht berechnen blattanzahl 80g m2","seitenverhaeltnis wurzel 2 din papier"],

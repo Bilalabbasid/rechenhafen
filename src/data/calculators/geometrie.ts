@@ -14,8 +14,8 @@ export const GEOMETRIE_CALCULATORS: CalculatorDefinition[] = [
     shortName: 'Kreis berechnen',
     category: 'geometrie',
     subcategory: '2D-Flächen & Umfang',
-    metaTitle: 'Kreisrechner – Kreisumfang, Fläche, Radius & Durchmesser',
-    metaDescription: 'Kreis kostenlos berechnen: Aus Radius, Durchmesser, Umfang oder Fläche ergeben sich alle anderen Werte – mit Formel U = 2πr = πd und Rechenweg.',
+    metaTitle: 'Kreis berechnen: Umfang, Fläche, Radius & Durchmesser',
+    metaDescription: 'Kreis kostenlos berechnen: Aus Radius, Durchmesser, Umfang oder Fläche ergeben sich alle Werte. Beispiel: d = 10 cm → U = 31,42 cm, A = 78,54 cm².',
     h1: 'Kreisrechner – Kreisumfang, Fläche, Radius und Durchmesser berechnen',
     shortDescription: 'Starten Sie mit Radius, Durchmesser, Umfang oder Fläche – der Rechner ermittelt alle übrigen Kreiswerte samt Rechenweg, wahlweise in mm, cm, dm, m oder km.',
     searchKeywords: [

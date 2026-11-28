@@ -126,6 +126,23 @@ const FZ_600_110 = num(travel(600, 110), 'totalTime');
 const FZ_600_130 = num(travel(600, 130), 'totalTime');
 const FZ_500_100 = travel(500, 100, 30);
 const FZ_500_120 = travel(500, 120, 30);
+// Kurze Strecken und langsame Tempi (zu Fuß, Rad, Schiff, Landstraße)
+const fzDauer = (minutes: number) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} Min.`;
+  return m === 0 ? `${h} Std.` : `${h} Std. ${m} Min.`;
+};
+const FZ_KURZ_SPEEDS = [5, 13, 20, 50, 80];
+const FZ_KURZ_TABLE = table(
+  ['Strecke', ...FZ_KURZ_SPEEDS.map((s) => `${s} km/h`)],
+  [5, 10, 26, 50, 100].map((d) => [`${n(d, 0)} km`, ...FZ_KURZ_SPEEDS.map((s) => fzDauer(num(travel(d, s), 'totalTime')))]),
+);
+const FZ_FORMEL = travel(275, 90);
+const FZ_SCHIFF_26 = travel(26, 13);
+const FZ_SCHIFF_10 = travel(10, 13);
+const FZ_KNOTEN_KMH = 12 * 1.852;
+const FZ_30MIN = [5, 13, 20, 50, 100].map((v) => [`${v} km/h`, `${n(v * 0.5, 1)} km`]);
 
 // ---------------------------------------------------------------------------
 // Anhänger-Stützlast
@@ -289,6 +306,21 @@ const PR_TABLE = table(
 );
 const PR_1L = prom('male', 80, { beerMl: 1000 });
 const PR_1L_TOTAL_H = 0.5 + num(PR_1L, 'hoursUntilSober');
+// Widmark Schritt für Schritt: Frau, 65 kg, 0,4 l Wein (12 %)
+const PR_W = (hours: number) => prom('female', 65, { wineMl: 400 }, hours);
+const PR_W_PEAK = num(PR_W(0.5), 'maxPromille');
+const PR_W_A = num(PR_W(0.5), 'pureAlcohol');
+const PR_W_3H = PR_W(3);
+const PR_W_TOTAL_H = 0.5 + num(PR_W(0.5), 'hoursUntilSober');
+const PR_W_SLOW_H = 0.5 + PR_W_PEAK / 0.1;
+const PR_COURSE = table(
+  ['Stunden seit Trinkbeginn', 'Frau, 65 kg, 0,4 l Wein', 'Mann, 80 kg, 1 l Bier'],
+  [0.5, 1, 2, 3, 4, 5, 6, 7].map((h) => [`${n1(h)} h`, `${n2(num(PR_W(h), 'currentPromille'))} ‰`, `${n2(num(prom('male', 80, { beerMl: 1000 }, h), 'currentPromille'))} ‰`]),
+);
+// Stärkeres Bier: der Rechner kennt nur 5 %, also Menge × (Vol.-% / 5) eingeben
+const PR_EXPORT_ML = (3000 * 5.5) / 5;
+const PR_EXPORT_M = prom('male', 80, { beerMl: PR_EXPORT_ML });
+const PR_EXPORT_F = prom('female', 65, { beerMl: PR_EXPORT_ML });
 
 // ---------------------------------------------------------------------------
 // Pendlerpauschale 2026
@@ -600,6 +632,14 @@ export const AUTO_PAGE_CONTENT: PageContentMap = {
         title: 'Die eigene Durchschnittsgeschwindigkeit aus dem Navi ableiten',
         content: `Das Navi kennt Tempolimits und Verkehrslage meist besser als jede Schätzung. Teilen Sie die Strecke durch die angezeigte Fahrzeit: ${FZ_NAVI_KM} km in 5 Std. 10 Min. ergeben ${n1(FZ_NAVI_SPEED)} km/h. Diesen Wert tragen Sie ein und ergänzen Ihre eigenen Pausen.\n\nSchneller fahren bringt weniger, als es sich anfühlt: 600 km mit durchschnittlich 130 statt 110 km/h sparen ${n(FZ_600_110 - FZ_600_130, 0)} Minuten, und einen so hohen Schnitt hält man über eine lange Strecke selten.`,
       },
+      {
+        title: 'Fahrtdauer berechnen: die Formel t = s : v',
+        content: `**Fahrzeit = Strecke geteilt durch Geschwindigkeit**, kurz t = s : v. Die Strecke s steht in Kilometern, die Geschwindigkeit v in km/h, heraus kommt die Zeit t in Stunden, und zwar als Dezimalzahl. Den Rest hinter dem Komma nehmen Sie mal 60, dann haben Sie die Minuten.\n\nBeispiel 275 km mit durchschnittlich 90 km/h: 275 : 90 = ${n(num(FZ_FORMEL, 'pureDriving'), 4)} Stunden. ${n(num(FZ_FORMEL, 'pureDriving') % 1, 4)} · 60 ergibt rund ${n((num(FZ_FORMEL, 'pureDriving') % 1) * 60, 0)} Minuten, die reine Fahrzeit beträgt also ${fzDauer(num(FZ_FORMEL, 'totalTime'))} (auf volle Minuten gerundet). Genau dieser Schritt geht beim Kopfrechnen oft schief: 3,05 Stunden sind nicht 3 Stunden 5 Minuten.\n\nDieselbe Formel umgestellt beantwortet die beiden anderen Fragen:\n\n- **Wie weit komme ich?** s = v · t (Tempo mal Zeit in Stunden)\n- **Wie schnell muss ich fahren?** v = s : t\n\n**Verfahrzeit** an Maschinen (CNC-Achsen, Kräne, Förderanlagen) folgt demselben Prinzip, nur in anderen Einheiten: 450 mm Weg bei 3.000 mm/min Vorschub dauern 0,15 min, also 9 Sekunden. Beschleunigungs- und Bremsrampen der Achse rechnet die einfache Formel nicht mit. Dieser Rechner ist auf Kilometer und km/h ausgelegt; für Maschinenwege rechnen Sie die Formel direkt.`,
+      },
+      {
+        title: 'Fahrzeit für kurze Strecken: zu Fuß, Rad, Schiff, Landstraße',
+        content: `Reine Fahrzeit ohne Pausen, vom Rechner ermittelt. 5 km/h entsprechen ungefähr dem Gehtempo, 13 km/h gemütlichem Radfahren oder einem langsamen Ausflugsschiff, 50 km/h einem Schnitt auf Landstraßen mit Ortsdurchfahrten:\n\n${FZ_KURZ_TABLE}\n\n**Was der Rechner nicht kann:** Er kennt keine Orte und keine Straßen. Auf die Frage „Wie lange fahre ich von A nach B?“ brauchen Sie zuerst die Streckenlänge der Route aus einem Kartendienst oder Routenplaner. Die Luftlinie ist zu kurz, auf der Straße kommen typischerweise deutlich mehr Kilometer zusammen. Diese Kilometer tragen Sie dann zusammen mit Ihrem erwarteten Durchschnittstempo ein.`,
+      },
     ],
     faqs: [
       {
@@ -609,6 +649,18 @@ export const AUTO_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Welche Durchschnittsgeschwindigkeit soll ich eintragen, wenn ich die Strecke nicht kenne?',
         answer: 'Nehmen Sie die Zeit, die ein Routenplaner für die Strecke angibt, und rechnen Sie daraus den Schnitt aus (Kilometer geteilt durch Stunden). Für reine Landstraßenstrecken liegt er wegen Ortsdurchfahrten fast immer klar unter dem erlaubten Tempo.',
+      },
+      {
+        question: 'Wie lange fährt ein Kursschiff mit 13 km/h?',
+        answer: `Das hängt von der Strecke ab: t = Strecke : 13. Für 26 km braucht das Schiff ${fzDauer(num(FZ_SCHIFF_26, 'totalTime'))}, für 10 km ${fzDauer(num(FZ_SCHIFF_10, 'totalTime'))}, Anlegestopps nicht mitgerechnet; die tragen Sie als Pausenminuten ein. Auf Flüssen bestimmt die Strömung, wie schnell das Schiff gegenüber dem Ufer vorankommt, deshalb dauert dieselbe Strecke bergauf länger als talwärts. Ist die Geschwindigkeit in Knoten angegeben, rechnen Sie vorher um: 1 Knoten = 1,852 km/h, 12 Knoten sind also ${n(FZ_KNOTEN_KMH, 1)} km/h.`,
+      },
+      {
+        question: 'Wie weit komme ich in ungefähr 30 Minuten?',
+        answer: `Tempo mal halbe Stunde: s = v · 0,5 h. In einer halben Stunde schaffen Sie ${FZ_30MIN.map(([v, s]) => `bei ${v} ${s}`).join(', ')}. Wer wissen will, ob ein Ziel in etwa 30 Minuten erreichbar ist, trägt die Kilometer und das Tempo ein und prüft, ob die Fahrzeit unter einer halben Stunde liegt.`,
+      },
+      {
+        question: 'Kann der Rechner die Fahrzeit zwischen zwei Städten ausrechnen?',
+        answer: 'Nicht direkt, denn er arbeitet nur mit Zahlen und kennt weder Orte noch Straßennetz. Schlagen Sie die Kilometer der Route in einem Kartendienst nach und tragen Sie sie ein. Der Vorteil gegenüber der Navi-Zeit: Sie können Ihr eigenes Tempo und Ihre Pausen einsetzen und sehen, wie stark sich zum Beispiel ein Schnitt von 90 statt 110 km/h auswirkt.',
       },
     ],
   },
@@ -784,6 +836,18 @@ export const AUTO_PAGE_CONTENT: PageContentMap = {
         title: 'Rechnerische Spitzenwerte und was das Modell nicht weiß',
         content: `Spitzenwerte nach der Widmark-Formel des Rechners, ohne Abbau:\n\n${PR_TABLE}\n\nDie Formel kennt weder Mageninhalt noch Trinkgeschwindigkeit, Medikamente oder den individuellen Abbau. Sie unterstellt außerdem, dass der gesamte Alkohol ins Blut gelangt; tatsächlich schwanken die Werte zwischen Menschen gleichen Gewichts deutlich. Das Ergebnis taugt deshalb, um die Größenordnung zu verstehen, aber **nicht als Test, ob Sie fahren dürfen oder fahrtüchtig sind**. Schon unter 0,5 ‰ kann bei Fahrfehlern eine Straftat vorliegen.`,
       },
+      {
+        title: 'Widmark-Formel: Promille nach Widmark berechnen, Schritt für Schritt',
+        content: `Die Widmark-Formel lautet **c = A / (p × r)**: Promille sind die Gramm reinen Alkohols, geteilt durch Körpergewicht in kg mal Reduktionsfaktor. Die einzelnen Größen:\n\n${table(
+          ['Größe', 'Bedeutung', 'Im Rechner'],
+          [
+            ['A', 'Reinalkohol in Gramm = ml × Vol.-% / 100 × 0,8 g/ml', 'aus Bier (5 %), Wein (12 %) und Schnaps (40 %)'],
+            ['p', 'Körpergewicht in kg', 'Ihre Eingabe'],
+            ['r', 'Reduktionsfaktor: Alkohol verteilt sich im Körperwasser, nicht im ganzen Körpergewicht', '0,68 für Männer, 0,55 für Frauen'],
+            ['c', 'Blutalkohol in ‰, bevor etwas abgebaut ist', 'Spitzenwert'],
+          ],
+        )}\n\n**Beispiel: Frau, 65 kg, zwei Gläser Wein (0,4 l, 12 %)**\n\n1. A = 400 × 12 / 100 × 0,8 = ${n1(PR_W_A)} g\n2. p × r = 65 × 0,55 = ${n2(65 * 0.55)}\n3. c = ${n1(PR_W_A)} / ${n2(65 * 0.55)} = **${n2(PR_W_PEAK)} ‰** Spitzenwert\n4. Abbau: Der Rechner zieht ab einer halben Stunde nach Trinkbeginn 0,15 ‰ pro Stunde ab. Nach 3 Stunden bleiben ${n2(num(PR_W_3H, 'currentPromille'))} ‰, bei 0,0 ‰ ist sie rechnerisch nach rund ${n1(PR_W_TOTAL_H)} Stunden.\n\nSo verläuft der Wert laut Rechner über den Abend:\n\n${PR_COURSE}\n\nDie 0,15 ‰ pro Stunde sind das obere Ende der üblichen Spanne von 0,1 bis 0,15 ‰. Wer langsamer abbaut, braucht im Beispiel nicht ${n1(PR_W_TOTAL_H)}, sondern rund ${n1(PR_W_SLOW_H)} Stunden. Wie lange der Abbau für eine bestimmte Alkoholmenge dauert, rechnet der [Alkoholabbau-Rechner](/rechner/alkohol-abbau-rechner/) direkt aus den Gramm.`,
+      },
     ],
     faqs: [
       {
@@ -793,6 +857,14 @@ export const AUTO_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Was ist der Unterschied zwischen Promille und mg/l?',
         answer: 'Promille beschreiben den Alkohol im Blut, mg/l den Alkohol in der Atemluft. § 24a StVG nennt beide Grenzen nebeneinander: 0,5 ‰ im Blut oder 0,25 mg/l in der Atemluft. Ein Rechner wie dieser schätzt nur den Blutwert.',
+      },
+      {
+        question: 'Wie rechne ich mit der Widmark-Formel, wenn mein Bier mehr als 5 % hat?',
+        answer: `Der Rechner setzt Bier immer mit 5 % an. Bei stärkerem Bier geben Sie die Menge × (Vol.-% laut Etikett / 5) ein. Beispiel: 3 Liter Export mit 5,5 % entsprechen ${n(PR_EXPORT_ML, 0)} ml „5-%-Bier“, also ${txt(PR_EXPORT_M, 'pureAlcohol')} Reinalkohol. Nach Widmark ergibt das für einen Mann mit 80 kg einen Spitzenwert von ${txt(PR_EXPORT_M, 'maxPromille')}, für eine Frau mit 65 kg ${txt(PR_EXPORT_F, 'maxPromille')}. Solche Werte erreicht man nur, wenn man in kurzer Zeit trinkt; über einen langen Abend wird nebenher schon abgebaut.`,
+      },
+      {
+        question: 'Ab wann zieht der Rechner den Alkoholabbau ab?',
+        answer: `Ab einer halben Stunde nach Trinkbeginn; bis dahin zeigt er den vollen Widmark-Wert. In Wirklichkeit braucht der Alkohol je nach Mageninhalt eine Weile, bis er vollständig im Blut ist; der Höchstwert kann also früher oder später liegen. Für die Frau mit 65 kg und 0,4 l Wein zeigt der Rechner nach einer Stunde ${n2(num(PR_W(1), 'currentPromille'))} ‰ und nach zwei Stunden ${n2(num(PR_W(2), 'currentPromille'))} ‰.`,
       },
     ],
   },

@@ -291,6 +291,36 @@ const AIM_13_JUL = aim('2026-07-01', shift('2026-07-01', 91).iso);
 const AIM_31_ANN = aim('2026-08-31', '2027-02-28');
 const AIM_31_VOR = aim('2026-08-31', '2027-02-27');
 const AIM_31_MAERZ = aim('2026-08-31', '2027-03-31');
+// Impfkalender-Altersangaben (STIKO): erster Tag mit n vollendeten Monaten, per Rechner gesucht
+const AIM_IMPF_BIRTH = '2026-11-30';
+function monthReached(birth: string, months: number) {
+  for (let d = months * 28; d <= months * 31 + 3; d++) {
+    const s = shift(birth, d);
+    if (num(aim(birth, s.iso), 'completedMonths') >= months) return s;
+  }
+  throw new Error(`page-content/datum: month ${months} not reached`);
+}
+const dayBefore = (iso: string) => shift(iso, -1).de;
+const AIM_IMPF_ROWS: Array<[string, number, number]> = [
+  ['2 Monate', 2, 3],
+  ['3 Monate', 3, 4],
+  ['4 Monate', 4, 5],
+  ['11 Monate', 11, 12],
+  ['13–14 Monate', 13, 15],
+  ['15 Monate', 15, 16],
+];
+const AIM_6W = shift(AIM_IMPF_BIRTH, 42);
+const AIM_6W_RUN = run('alter-in-wochen', { birthDate: AIM_IMPF_BIRTH, targetDate: AIM_6W.iso });
+const AIM_IMPF_TABLE = [
+  `| 6 Wochen | ${AIM_6W.de} | ${shift(AIM_IMPF_BIRTH, 48).de} | ${txt(AIM_6W_RUN, 'weeks')} |`,
+  ...AIM_IMPF_ROWS.map(([label, from, to]) => {
+    const start = monthReached(AIM_IMPF_BIRTH, from);
+    const r = aim(AIM_IMPF_BIRTH, start.iso);
+    return `| ${label} | ${start.de} | ${dayBefore(monthReached(AIM_IMPF_BIRTH, to).iso)} | ${txt(r, 'completedMonths')} (${txt(r, 'runningMonth')}) |`;
+  }),
+].join('\n');
+const AIM_2M = monthReached(AIM_IMPF_BIRTH, 2);
+const AIM_MT = [1, 2, 3, 4].map((m) => monthReached(AIM_IMPF_BIRTH, m).de);
 
 // ---------------------------------------------------------------------------
 // Tage bis Weihnachten: Wochentage und Adventssonntage
@@ -656,11 +686,19 @@ export const DATUM_PAGE_CONTENT: PageContentMap = {
         title: 'Alter in Wochen und Monaten nebeneinander',
         content: `In Babyratgebern, auf Beikost-Gläschen und bei Vorsorgeterminen wird das Alter mal in Wochen, mal in Monaten angegeben. Die Tabelle zeigt für ein Kind, das am 01.01.2026 geboren ist, beide Angaben nebeneinander:\n\n| Alter in Wochen | Datum | Vollendete Monate | Laufender Lebensmonat |\n|---|---|---|---|\n${AIM_TABLE}\n\nWochen und Monate decken sich nie genau, und das Ergebnis hängt von den Monatslängen ab. Nach 13 Wochen zeigt der Rechner bei Geburt am 01.01.2026 „${txt(AIM_13_JAN, 'completedMonths')}“, bei Geburt am 01.07.2026 dagegen „${txt(AIM_13_JUL, 'completedMonths')}“. 52 Wochen sind 364 Tage und damit immer etwas weniger als ein Jahr. Lesen Sie deshalb nach, ob eine Angabe in Wochen oder in Monaten gemeint ist.`,
       },
+      {
+        title: 'Impfkalender: Sind vollendete oder begonnene Lebenswochen und -monate gemeint?',
+        content: `Gemeint ist das erreichte, also vollendete Alter. Die Ständige Impfkommission gibt das Impfalter in Lebenswochen, -monaten und -jahren an und erklärt es in ihren Empfehlungen (Epidemiologisches Bulletin 4/2025, Kapitel Impfkalender) an einem Beispiel: Impfung im Alter von 5 bis 6 Jahren heißt „vom 5. Geburtstag bis zum Tag vor dem 7. Geburtstag“. Außerdem sollen Impfungen zum frühestmöglichen Zeitpunkt erfolgen.\n\nAuf Wochen und Monate übertragen bedeutet das: „2 Monate“ beginnt an dem Tag, an dem das Kind 2 Monate vollendet hat, und reicht bis zum Tag vor dem 3-Monats-Tag. Es ist also nicht der 2. Lebensmonat gemeint, denn der beginnt schon einen Monat früher. Für ein Kind, das am 30.11.2026 geboren ist, ergibt der Rechner:\n\n| Angabe im Impfkalender | ab | bis einschließlich | Rechner am ersten Tag |\n|---|---|---|---|\n${AIM_IMPF_TABLE}\n\nAm ${AIM_2M.de} ist das Kind also 2 Monate alt und beginnt seinen 3. Lebensmonat. Im Februar greift die Monatsende-Regel: Weil es keinen 30. Februar gibt, sind die 3 Monate am letzten Februartag vollendet. Welche Impfung an welchem Termin ansteht, ob Abstände zwischen zwei Impfungen einzuhalten sind und was bei Frühgeborenen gilt, besprechen Sie mit Ihrer Kinderarztpraxis. Der Rechner zeigt nur, wann ein Alter erreicht ist.`,
+      },
     ],
     faqs: [
       {
         question: 'Wann ist ein am 31. August geborenes Kind 6 Monate alt?',
         answer: `Am 28. Februar, weil der Februar keinen 31. hat. Für die Geburt am 31.08.2026 zeigt der Rechner am 28.02.2027 „${txt(AIM_31_ANN, 'completedMonths')}“, am Tag davor „${txt(AIM_31_VOR, 'completedMonths')}“. Im nächsten Monat gilt wieder der ursprüngliche Tag: Am 31.03.2027 sind es „${txt(AIM_31_MAERZ, 'completedMonths')}“.`,
+      },
+      {
+        question: 'Was ist der Monatstag eines Kindes?',
+        answer: `Der Tag im Monat, der dem Geburtstag entspricht. An ihm ist jeweils ein weiterer Lebensmonat vollendet. Bei Geburt am 30.11.2026 sind das laut Rechner der ${AIM_MT[0]}, ${AIM_MT[1]}, ${AIM_MT[2]} und ${AIM_MT[3]}: Im Februar rückt der Monatstag auf den letzten Tag des Monats, danach gilt wieder der 30. Als Lebensmonatsrechner genutzt, zeigt der Rechner an jedem Monatstag 0 Resttage und einen neuen laufenden Lebensmonat.`,
       },
     ],
   },

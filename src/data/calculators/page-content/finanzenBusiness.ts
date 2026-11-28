@@ -70,6 +70,22 @@ const EWIG_NET_INTEREST = EWIG_GROSS_INTEREST * (1 - CAPITAL_TAX);
 const EWIG_NET_ETF = EWIG_GROSS_INTEREST * (1 - CAPITAL_TAX * (1 - TEILFREI_AKTIEN));
 const EWIG_NOMINAL = ewig(2500, 3.5);
 const EWIG_REAL = ewig(2500, 1.5);
+// Umkehrung: Monatsrente, die ein Vermögen ewig trägt (Kapitalbedarf für 1 € Monatsrente aus dem Rechner)
+const ewigMonthly = (capital: number, rate: number) => capital / ewig(1, rate);
+const EWIG_INV_ROWS = [100000, 250000, 500000, 1000000].map((c) => [eur0(c), ...EWIG_RATES.map((r) => eur0(ewigMonthly(c, r)))]);
+// Fallbeispiel: Ehepaar stockt die Rente um 1.200 € auf, Aktien-ETF mit 3 % Ausschüttung
+const EWIG_CASE_MONTHLY = 1200;
+const EWIG_CASE_GROSS = 3;
+const EWIG_CASE_NET = Math.round(EWIG_CASE_GROSS * (1 - CAPITAL_TAX * (1 - TEILFREI_AKTIEN)) * 100) / 100;
+const EWIG_CASE_RES = ewigCalc({ monthlyIncome: EWIG_CASE_MONTHLY, netReturn: EWIG_CASE_NET });
+const EWIG_CASE_ANNUAL = sec(EWIG_CASE_RES, 'annual');
+const EWIG_CASE_CAP = prim(EWIG_CASE_RES);
+// mit Sparer-Pauschbetrag (zusammen veranlagt): netto = G − Steuer × (70 % × G − Pauschbetrag)
+const EWIG_CASE_GROSS_INCOME = (EWIG_CASE_ANNUAL - CAPITAL_TAX * PAUSCH_MARRIED) / (1 - CAPITAL_TAX * (1 - TEILFREI_AKTIEN));
+const EWIG_CASE_CAP_PB = EWIG_CASE_GROSS_INCOME / (EWIG_CASE_GROSS / 100);
+const EWIG_CASE_TAX_PB = CAPITAL_TAX * (EWIG_CASE_GROSS_INCOME * (1 - TEILFREI_AKTIEN) - PAUSCH_MARRIED);
+const EWIG_CASE_REAL = ewig(EWIG_CASE_MONTHLY, EWIG_CASE_NET - 2);
+const EWIG_PAYOUT_ANNUAL = sec(ewigCalc({ monthlyIncome: 2500, netReturn: 3.5 }), 'annual');
 
 // ---------- Dividendenrendite ----------
 const divCalc = calc('dividendenrendite-rechner');
@@ -92,6 +108,29 @@ const DBL_REAL_RATE = (1.04 / 1.02 - 1) * 100;
 const DBL_REAL = prim(dbl(DBL_REAL_RATE));
 const DBL_NOMINAL_4 = prim(dbl(4));
 const DBL_3 = dbl(3);
+// Zinsen über dem Sparer-Pauschbetrag: jedes Jahr 25 % KapESt + Soli (ohne Kirchensteuer)
+const DBL_TAX_ROWS = [2, 3, 4, 5, 6].map((r) => {
+  const net = r * (1 - CAPITAL_TAX);
+  const gross = prim(dbl(r));
+  const after = prim(dbl(net));
+  const y1 = (v: number) => formatNumber(v, 1, 1);
+  return [pct(r, 0), `${y1(gross)} Jahre`, pct(net), `${y1(after)} Jahre`, `+${y1(after - gross)} Jahre`];
+});
+// Schwankende Rendite: +30 % und −10 % im Wechsel
+const DBL_ARITH = prim(dbl((30 - 10) / 2));
+const DBL_GEO_RATE = (Math.sqrt(1.3 * 0.9) - 1) * 100;
+const DBL_GEO = prim(dbl(DBL_GEO_RATE));
+// Laufende Kosten: 7 % brutto, 1,5 % Kosten p. a. (Beispielwerte)
+const DBL_COST_GROSS = prim(dbl(7));
+const DBL_COST_NET = prim(dbl(5.5));
+// Nötiger Zins für eine Verdopplung in n Jahren: 2^(1/n) − 1, gegengeprüft mit dem Rechner
+const DBL_TARGET = [10, 15, 20, 25].map((n) => {
+  const rate = (Math.pow(2, 1 / n) - 1) * 100;
+  return { n, rate, check: prim(dbl(rate)) };
+});
+// Monatliche Zinsgutschrift: effektiver Jahreszins aus 3 % nominal
+const DBL_MONTHLY_EFF = (Math.pow(1 + 0.03 / 12, 12) - 1) * 100;
+const DBL_MONTHLY = prim(dbl(DBL_MONTHLY_EFF));
 
 // ---------- Gold ----------
 const goldCalc = calc('gold-rendite-rechner');
@@ -166,6 +205,36 @@ const LAGER_FREED_COST = LAGER_FREED * 0.08; // Beispielsatz 8 % für Zins- und 
 const LAGER_WRONG = prim(lager(900000, 100000));
 const LAGER_RIGHT = prim(lager(600000, 100000));
 const LAGER_365 = 365 / LAGER_RIGHT;
+// Warengruppen getrennt: zusammen wieder 600.000 € Wareneinsatz und 100.000 € Bestand
+const LAGER_GROUPS: Array<[string, number, number]> = [
+  ['A: Schnelldreher', 400000, 40000],
+  ['B: Standardsortiment', 150000, 30000],
+  ['C: Restposten', 50000, 30000],
+];
+const lagerRow = (name: string, cogs: number, inv: number) => {
+  const r = lager(cogs, inv);
+  return [name, eur0(cogs), eur0(inv), num(prim(r), 2), `${num(sec(r, 'duration'), 0)} Tage`];
+};
+const LAGER_GROUP_ROWS = [
+  ...LAGER_GROUPS.map(([n, c, i]) => lagerRow(n, c, i)),
+  lagerRow('**Gesamt**', 600000, 100000),
+];
+const LAGER_C = lager(50000, 30000);
+const LAGER_C_MONTHS = sec(LAGER_C, 'duration') / 30;
+// Saisongeschäft: Anfangsbestand + 12 Monatsendbestände (Beispielwerte eines Gartencenters)
+const LAGER_SEASON = [60000, 70000, 90000, 140000, 160000, 150000, 120000, 100000, 80000, 70000, 60000, 55000, 50000];
+const LAGER_SEASON_AVG = LAGER_SEASON.reduce((a, b) => a + b, 0) / LAGER_SEASON.length;
+const LAGER_SEASON_AE = (LAGER_SEASON[0] + LAGER_SEASON[12]) / 2;
+const LAGER_SEASON_ROWS = [
+  ['Nur Endbestand 31.12.', LAGER_SEASON[12]],
+  ['(Anfangs- + Endbestand) ÷ 2', LAGER_SEASON_AE],
+  ['13 Monatswerte ÷ 13', LAGER_SEASON_AVG],
+].map(([label, inv]) => {
+  const r = lager(600000, inv as number);
+  return [label, eur0(inv as number), num(prim(r), 2), `${num(sec(r, 'duration'), 0)} Tage`];
+});
+const LAGER_SEASON_TRUE = lager(600000, LAGER_SEASON_AVG);
+const LAGER_PIECES = lager(2400, 200);
 
 // ---------- Deckungsbeitrag ----------
 const dbCalc = calc('deckungsbeitrag-rechner');
@@ -418,6 +487,24 @@ export const FINANZEN_BUSINESS_PAGE_CONTENT: PageContentMap = {
           `Der Rechner erwartet die Rendite **nach Steuern**. Oberhalb des Sparer-Pauschbetrags werden aus ${pct(EWIG_GROSS_INTEREST, 0)} Zinsen netto ${pct(EWIG_NET_INTEREST)}, aus ${pct(EWIG_GROSS_INTEREST, 0)} Ausschüttung eines Aktien-ETFs dank Teilfreistellung ${pct(EWIG_NET_ETF)} (ohne Kirchensteuer).\n\n` +
           `Soll die Rente ihre Kaufkraft behalten, muss ein Teil des Ertrags im Depot bleiben. Ziehen Sie dafür die erwartete Inflation von der Nettorendite ab. Beispiel für ${eur0(2500)} im Monat: Mit ${pct(3.5, 1)} Nettorendite reichen ${eur0(EWIG_NOMINAL)}. Rechnen Sie mit 2 % Inflation, also ${pct(1.5, 1)} real, sind es ${eur0(EWIG_REAL)}.`,
       },
+      {
+        title: 'Umgekehrt gerechnet: Welche Monatsrente Ihr Vermögen trägt',
+        content:
+          'Wer schon ein Depot oder eine Erbschaft hat, fragt meist andersherum: Wie viel kann ich jeden Monat entnehmen, ohne das Kapital anzugreifen?\n\n' +
+          table(['Vermögen', ...EWIG_RATES.map((r) => `${pct(r, 0)} netto`)], EWIG_INV_ROWS) +
+          '\n\nDie Werte gelten nominal. Soll die Entnahme mit den Preisen steigen, lesen Sie die Spalte ab, die Ihrer Nettorendite abzüglich Inflation entspricht.',
+      },
+      {
+        title: 'Fallbeispiel: Rentenaufstockung mit einem ausschüttenden ETF',
+        content:
+          `Ein zusammen veranlagtes Ehepaar möchte die gesetzliche Rente dauerhaft um ${eur0(EWIG_CASE_MONTHLY)} im Monat aufstocken und rechnet mit ${pct(EWIG_CASE_GROSS, 0)} Ausschüttung eines Aktien-ETFs.\n\n` +
+          `1. **Jahresbedarf:** ${eur0(EWIG_CASE_MONTHLY)} × 12 = ${eur0(EWIG_CASE_ANNUAL)} netto.\n` +
+          `2. **Nettorendite:** Nach Teilfreistellung, Abgeltungsteuer und Soli bleiben von ${pct(EWIG_CASE_GROSS, 0)} rund ${pct(EWIG_CASE_NET)}. Diesen Wert tragen Sie ein.\n` +
+          `3. **Ergebnis des Rechners:** ${eur0(EWIG_CASE_CAP)} Kapital.\n` +
+          `4. **Feinschliff mit Pauschbetrag:** Bei Zusammenveranlagung bleiben ${eur0(PAUSCH_MARRIED)} Kapitalerträge im Jahr (nach Teilfreistellung) steuerfrei. Damit genügen ${eur0(EWIG_CASE_CAP_PB)}: Sie bringen ${eur0(EWIG_CASE_GROSS_INCOME)} Ausschüttung, davon gehen ${eur0(EWIG_CASE_TAX_PB)} Steuer ab.\n` +
+          `5. **Kaufkraft prüfen:** Soll die Aufstockung mit 2 % Inflation mitwachsen, bleiben real nur ${pct(EWIG_CASE_NET - 2)}, und der Bedarf steigt auf ${eur0(EWIG_CASE_REAL)}.\n\n` +
+          'Schritt 5 zeigt die Grenze des Modells: Bei niedrigen Ausschüttungsrenditen ist eine reine Ertragsrente mit Inflationsschutz kaum erreichbar. Dann ist ein Entnahmeplan, der das Kapital langsam aufzehrt, die realistischere Rechnung.',
+      },
     ],
     faqs: [
       {
@@ -427,6 +514,14 @@ export const FINANZEN_BUSINESS_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Ist die ewige Rente dasselbe wie die 4-%-Regel?',
         answer: 'Nein. Die ewige Rente entnimmt nur den Ertrag, das Kapital bleibt nominal stehen. Bei der 4-%-Regel wird die Entnahme jedes Jahr an die Inflation angepasst, und das Depot darf in schwachen Jahren schrumpfen; Ziel ist nur, dass es rund 30 Jahre reicht.',
+      },
+      {
+        question: 'Wie viel Rente bringen 500.000 € ohne Kapitalverzehr?',
+        answer: `Bei ${pct(2, 0)} Nettorendite ${eur0(ewigMonthly(500000, 2))} im Monat, bei ${pct(3, 0)} ${eur0(ewigMonthly(500000, 3))} und bei ${pct(4, 0)} ${eur0(ewigMonthly(500000, 4))}. Gemeint ist die Rendite nach Steuern; Bruttozinsen oder Bruttoausschüttungen müssen Sie vorher um Abgeltungsteuer, Soli und gegebenenfalls Kirchensteuer kürzen.`,
+      },
+      {
+        question: 'Was tun, wenn Zinsen und Dividenden nicht monatlich fließen?',
+        answer: `Der Rechner zeigt einen Monatsdurchschnitt. Zahlt Ihr ETF bei ${eur0(2500)} Wunschrente einmal im Jahr aus, müssen Sie direkt nach der Zahlung ${eur0(EWIG_PAYOUT_ANNUAL)} für die nächsten zwölf Monate zurücklegen, bei vierteljährlicher Ausschüttung jeweils ${eur0(EWIG_PAYOUT_ANNUAL / 4)}. Parken Sie diesen Betrag auf einem Tagesgeldkonto und richten Sie davon einen monatlichen Dauerauftrag auf das Girokonto ein. Weil Ausschüttungen schwanken, hilft zusätzlich eine kleine Reserve.`,
       },
     ],
   },
@@ -474,6 +569,20 @@ export const FINANZEN_BUSINESS_PAGE_CONTENT: PageContentMap = {
           `Die gleiche Formel gilt für steigende Preise. Bei 2 % Inflation verdoppeln sich die Preise in ${num(DBL_INFL, 1)} Jahren, ein Euro kauft dann nur noch halb so viel.\n\n` +
           `Wer real rechnen will, setzt den Realzins ein: (1 + Zins) ÷ (1 + Inflation) − 1. Aus 4 % Zins und 2 % Inflation werden ${pct(DBL_REAL_RATE)}. Nominal verdoppelt sich das Geld nach ${num(DBL_NOMINAL_4, 1)} Jahren, an Kaufkraft erst nach ${num(DBL_REAL, 1)} Jahren.`,
       },
+      {
+        title: 'Verdopplungszeit nach Abgeltungsteuer',
+        content:
+          `Liegen Ihre Kapitalerträge über dem Sparer-Pauschbetrag (${eur0(PAUSCH_SINGLE)} allein, ${eur0(PAUSCH_MARRIED)} bei Zusammenveranlagung), gehen jedes Jahr ${pct(CAPITAL_TAX * 100, 3)} der Zinsen als Abgeltungsteuer und Solidaritätszuschlag ab. Verzinst wird dann nur der Rest. Geben Sie in diesem Fall den Zins nach Steuern in den Rechner ein:\n\n` +
+          table(['Zins vor Steuern', 'Verdopplung', 'Zins nach Steuern', 'Verdopplung', 'Mehr Zeit'], DBL_TAX_ROWS) +
+          '\n\nKirchensteuer ist nicht eingerechnet und verlängert die Dauer noch etwas. Bei Aktien-ETFs fällt die Steuer zum großen Teil erst beim Verkauf an, die Tabelle gilt deshalb vor allem für Tages- und Festgeld, Anleihen und Zinsen auf dem Konto.',
+      },
+      {
+        title: 'Drei Denkfehler, die die Verdopplung zu früh ansetzen',
+        content:
+          `1. **Durchschnittsrendite statt tatsächlicher Rendite.** Ein Depot, das abwechselnd 30 % gewinnt und 10 % verliert, hat rechnerisch 10 % Durchschnittsrendite. Mit 10 % zeigt der Rechner ${num(DBL_ARITH, 2)} Jahre. Tatsächlich wächst das Geld aber nur um ${pct(DBL_GEO_RATE)} pro Jahr, denn 1,3 × 0,9 = 1,17 in zwei Jahren. Die Verdopplung dauert damit ${num(DBL_GEO, 2)} Jahre. Tragen Sie bei schwankenden Anlagen immer die jährliche Rendite ein, die sich aus Anfangs- und Endwert ergibt.\n` +
+          `2. **Kosten vergessen.** Bei einer Beispielrendite von 7 % und 1,5 % laufenden Kosten pro Jahr bleiben 5,5 %. Statt ${num(DBL_COST_GROSS, 1)} braucht das Geld dann ${num(DBL_COST_NET, 1)} Jahre bis zur Verdopplung.\n` +
+          '3. **Prozent als Dezimalzahl eingeben.** Der Rechner erwartet 5 für 5 %, nicht 0,05. Wer 0,05 eingibt, rechnet mit einem winzigen Bruchteil eines Prozents und erhält eine Verdopplungszeit von mehreren hundert Jahren. Ein so absurdes Ergebnis ist fast immer ein Eingabefehler.',
+      },
     ],
     faqs: [
       {
@@ -483,6 +592,14 @@ export const FINANZEN_BUSINESS_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Gilt die Verdopplungszeit auch für einen Sparplan?',
         answer: 'Nein. Die Formel beschreibt eine Einmalanlage. Bei einem Sparplan ist jede Rate unterschiedlich lange angelegt, das Gesamtvermögen wächst vor allem durch die Einzahlungen. Dafür eignet sich ein Sparplan- oder Zinseszinsrechner mit monatlicher Rate.',
+      },
+      {
+        question: 'Welcher Zinssatz ist nötig, damit sich mein Geld in 10 Jahren verdoppelt?',
+        answer: `Die Formel lautet Zins = 2^(1/Jahre) − 1. ${DBL_TARGET.map((t, i) => `${i === 0 ? 'Für' : 'für'} ${t.n} Jahre ${i === 0 ? 'sind das ' : ''}${pct(t.rate)}`).join(', ')}. Setzt man diese Werte in den Rechner ein, kommen ${DBL_TARGET.map((t) => num(t.check, 1)).join(', ')} Jahre heraus. Die 72er-Regel rückwärts (72 ÷ 10 = 7,2 %) liegt für zehn Jahre fast genau richtig.`,
+      },
+      {
+        question: 'Rechnet der Rechner mit jährlicher oder monatlicher Zinsgutschrift?',
+        answer: `Mit jährlicher. Schreibt Ihre Bank die Zinsen monatlich gut, rechnen Sie den Nominalzins zuerst in den effektiven Jahreszins um: (1 + Zins ÷ 12)^12 − 1. Aus 3 % nominal werden ${pct(DBL_MONTHLY_EFF, 3)}. Mit diesem Wert verdoppelt sich das Geld nach ${num(DBL_MONTHLY, 2)} statt nach ${num(prim(DBL_3), 2)} Jahren. Der Unterschied ist klein, solange der Zins niedrig ist.`,
       },
     ],
   },
@@ -647,6 +764,24 @@ export const FINANZEN_BUSINESS_PAGE_CONTENT: PageContentMap = {
           '- **Nur den Inventurstichtag nehmen:** Der Bestand zum Jahresende ist oft niedriger als unterm Jahr. Besser ist (Anfangsbestand + 12 Monatsendbestände) ÷ 13, mindestens aber (Anfangsbestand + Endbestand) ÷ 2.\n' +
           '- **Alles in einen Topf:** Ein Durchschnitt über das ganze Sortiment versteckt Ladenhüter. Rechnen Sie für Warengruppen getrennt.',
       },
+      {
+        title: 'Warengruppen getrennt rechnen: Wo die Ladenhüter liegen',
+        content:
+          'Dasselbe Lager wie im Standardbeispiel, aufgeteilt nach Warengruppen. Jede Zeile ist eine eigene Berechnung im Rechner:\n\n' +
+          table(['Warengruppe', 'Wareneinsatz', 'Ø Bestand', 'Umschläge', 'Ø Lagerdauer'], LAGER_GROUP_ROWS) +
+          `\n\nInsgesamt wirken ${num(LAGER_RIGHT, 0)} Umschläge unauffällig. Tatsächlich stecken aber ${eur0(30000)} und damit 30 % des Bestands in Restposten, die im Schnitt ${num(LAGER_C_MONTHS, 1)} Monate liegen. Dort setzen Abverkauf, Rückgabe an den Lieferanten oder kleinere Nachbestellungen an, nicht bei den Schnelldrehern.`,
+      },
+      {
+        title: 'Schritt für Schritt: Lagerumschlag im Saisongeschäft',
+        content:
+          `Ein Gartencenter mit ${eur0(600000)} Wareneinsatz baut im Frühjahr Ware auf und verkauft bis zum Winter ab. Die Bestände zu Einstandspreisen stammen aus der Warenwirtschaft (Beispielwerte):\n\n` +
+          `1. **Werte sammeln:** Anfangsbestand am 1.1. ${eur0(LAGER_SEASON[0])}, Höchststand Ende April ${eur0(Math.max(...LAGER_SEASON))}, Endbestand am 31.12. ${eur0(LAGER_SEASON[12])}, dazu alle übrigen Monatsendbestände.\n` +
+          `2. **Durchschnitt bilden:** Die Summe der 13 Werte geteilt durch 13 ergibt ${eur0(LAGER_SEASON_AVG)}.\n` +
+          `3. **Eintragen:** Wareneinsatz ${eur0(600000)}, Ø Lagerbestand ${eur0(LAGER_SEASON_AVG)}. Der Rechner zeigt ${num(prim(LAGER_SEASON_TRUE), 2)} Umschläge und rund ${num(sec(LAGER_SEASON_TRUE, 'duration'), 0)} Tage Lagerdauer.\n\n` +
+          'So stark weichen die Abkürzungen ab:\n\n' +
+          table(['Berechnungsweise', 'Ø Bestand', 'Umschläge', 'Ø Lagerdauer'], LAGER_SEASON_ROWS) +
+          '\n\nWer nur den Jahresendbestand nimmt, misst das Lager in seinem leersten Moment und rechnet sich fast doppelt so gut.',
+      },
     ],
     faqs: [
       {
@@ -656,6 +791,14 @@ export const FINANZEN_BUSINESS_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Warum rechnet der Rechner mit 360 statt 365 Tagen?',
         answer: `Das kaufmännische Jahr hat 360 Tage, so rechnen auch viele Lehrbücher. Mit 365 Tagen ergäbe sich bei ${num(LAGER_RIGHT, 0)} Umschlägen eine Lagerdauer von ${num(LAGER_365, 1)} statt 60 Tagen. Wichtig ist, für Vergleiche immer dieselbe Basis zu verwenden.`,
+      },
+      {
+        question: 'Wie ermittle ich den Wareneinsatz, wenn ich nur die Einkäufe kenne?',
+        answer: `Wareneinsatz = Anfangsbestand + Wareneinkäufe − Endbestand, jeweils zu Einstandspreisen und ohne Umsatzsteuer. Im Gartencenter-Beispiel: ${eur0(LAGER_SEASON[0])} + ${eur0(600000 - LAGER_SEASON[0] + LAGER_SEASON[12])} − ${eur0(LAGER_SEASON[12])} = ${eur0(600000)}. Nur wenn Anfangs- und Endbestand gleich hoch sind, entspricht der Einkauf dem Wareneinsatz. Nachlässe wie Rabatte, Boni und Skonti mindern den Einkauf, Bezugskosten wie Fracht erhöhen ihn.`,
+      },
+      {
+        question: 'Kann ich den Lagerumschlag auch in Stück statt in Euro berechnen?',
+        answer: `Ja, für einen einzelnen Artikel. Tragen Sie den Jahresabsatz in Stück und den durchschnittlichen Bestand in Stück ein: Bei 2.400 verkauften Stück und Ø 200 Stück auf Lager zeigt der Rechner ${num(prim(LAGER_PIECES), 0)} Umschläge und ${num(sec(LAGER_PIECES, 'duration'), 0)} Tage Lagerdauer; die Euro-Zeichen im Ergebnis ignorieren Sie dann. Für mehrere Artikel zusammen taugen Stückzahlen nicht, weil eine Schraube und ein Rasenmäher sonst gleich zählen.`,
       },
     ],
   },

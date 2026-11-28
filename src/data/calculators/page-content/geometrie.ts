@@ -155,6 +155,28 @@ const schale = kugel({ inputType: 'diameter', inputValue: 50 });
 const gartenkugel = kugel({ inputType: 'diameter', inputValue: 30 });
 const stahlkugel = kugel({ inputType: 'diameter', inputValue: 10 });
 const einLiter = kugel({ inputType: 'volume', inputValue: 1000 });
+// Rückwärts: vom gewünschten Inhalt zum Durchmesser (Eingabe „Volumen“ in cm³)
+const kugelVolumenTabelle = table(
+  ['Gewünschter Inhalt', 'Durchmesser', 'Oberfläche', 'Umfang am Äquator'],
+  [100, 250, 500, 2000, 5000, 10000].map((cm3) => {
+    const r = kugel({ inputType: 'volume', inputValue: cm3 });
+    return [`${f(cm3 / 1000, 2)} l (${f(cm3, 0)} cm³)`, `${fx(num(r, 'diameter'), 2)} cm`, `${f(num(r, 'surface'), 0)} cm²`, `${fx(num(r, 'perimeter'), 1)} cm`];
+  })
+);
+const fuenfLiter = kugel({ inputType: 'volume', inputValue: 5000 });
+const zehnLiter = kugel({ inputType: 'volume', inputValue: 10000 });
+// Typischer Fehler: Durchmesser 30 cm versehentlich als Radius eingegeben
+const verwechslungRichtig = kugel({ inputType: 'diameter', inputValue: 30 });
+const verwechslungFalsch = kugel({ inputType: 'radius', inputValue: 30 });
+// Hohlkugel: 30 cm außen, 2 mm Wand
+const hohlAussen = kugel({ inputType: 'diameter', inputValue: 30 });
+const hohlInnen = kugel({ inputType: 'diameter', inputValue: 29.6 });
+const hohlMaterial = num(hohlAussen, 'volume') - num(hohlInnen, 'volume');
+const hohlNaeherung = num(hohlAussen, 'surface') * 0.2;
+// Dichteste Kugelpackung π/√18 (Kepler-Vermutung, bewiesen von Hales): Murmeln mit 1,6 cm in 1 Liter
+const packDichte = Math.PI / Math.sqrt(18);
+const murmel = kugel({ inputType: 'diameter', inputValue: 1.6 });
+const murmelMax = Math.floor((1000 * packDichte) / num(murmel, 'volume'));
 
 // ---------------------------------------------------------------------------
 // Rechteck
@@ -439,6 +461,14 @@ export const GEOMETRIE_PAGE_CONTENT: PageContentMap = {
         title: 'Kugeln im Alltag messen: Umfang, Halbkugel, Anstrich',
         content: `- **Durchmesser nicht messbar?** Legen Sie ein Maßband um die dickste Stelle. Durchmesser = Umfang / π. Ein Ball mit 69 cm Umfang hat ${f(num(fussballUmfang, 'diameter'), 2)} cm Durchmesser, ${f(num(fussballUmfang, 'volume') / 1000, 2)} Liter Volumen und ${f(num(fussballUmfang, 'surface'), 0)} cm² Oberfläche.\n- **Halbkugel:** Pflanzschalen, Kuppelzelte und Schüsseln sind oft Halbkugeln. Das Volumen ist die Hälfte des Rechnerergebnisses: Eine Schale mit 50 cm Innendurchmesser fasst ${f(num(schale, 'volume') / 2000, 1)} Liter Erde.\n- **Anstrich oder Beschichtung:** Für Farbe zählt die Oberfläche. Eine Gartenkugel mit 30 cm Durchmesser hat ${f(num(gartenkugel, 'surface') / 10000, 3)} m²; den Verbrauch pro m² nennt das Etikett der Farbe.`,
       },
+      {
+        title: 'Vom Inhalt zur Größe: welcher Durchmesser für wie viel Liter?',
+        content: `Wer eine Kugelvase, ein Kugelaquarium oder eine runde Form für ein bestimmtes Volumen sucht, wählt im Rechner „Volumen“ und gibt den Inhalt in cm³ ein (1 Liter = 1.000 cm³). Die Werte unten stammen aus genau dieser Eingabe:\n\n${kugelVolumenTabelle}\n\nDer Durchmesser wächst nur mit der dritten Wurzel des Inhalts. Doppelt so viel Inhalt heißt nicht doppelter Durchmesser, sondern rund 26 % mehr: Eine 5-Liter-Kugel misst ${fx(num(fuenfLiter, 'diameter'), 2)} cm, eine 10-Liter-Kugel ${fx(num(zehnLiter, 'diameter'), 2)} cm. Beim Kauf zählt meist der Innendurchmesser; Glas- oder Wandstärke kommen außen noch dazu.`,
+      },
+      {
+        title: 'Häufige Fehler bei Kugelberechnungen',
+        content: `- **Durchmesser als Radius eingegeben:** Der häufigste Fehler. Eine Kugel mit 30 cm Durchmesser fasst ${f(num(verwechslungRichtig, 'volume') / 1000, 2)} Liter. Wird die 30 als Radius eingegeben, zeigt der Rechner ${f(num(verwechslungFalsch, 'volume') / 1000, 2)} Liter, also das Achtfache. Prüfen Sie deshalb immer die Auswahl „Radius“ oder „Durchmesser“.\n- **π auf 3 gerundet:** Volumen und Oberfläche fallen dann rund 4,5 % zu klein aus, weil 3 / π ≈ 0,955 ist. Für Kopfrechnungen genügt 3,14, der Rechner nutzt den vollen Wert.\n- **Einheiten gemischt:** Der Rechner arbeitet in Zentimetern. Ein Ergebnis in cm³ teilen Sie durch 1.000 für Liter und durch 1.000.000 für Kubikmeter. Geben Sie Millimeter ein, ist das Ergebnis in mm³, und ein Liter entspricht dann 1.000.000 mm³.\n- **Oberfläche mit Volumen verwechselt:** Für Farbe, Folie oder Blattgold brauchen Sie die Oberfläche in cm² oder m², für Füllung, Wasser oder Gewicht das Volumen.`,
+      },
     ],
     faqs: [
       {
@@ -448,6 +478,14 @@ export const GEOMETRIE_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wie groß ist eine Kugel mit genau 1 Liter Inhalt?',
         answer: `Wählen Sie im Rechner „Volumen“ und geben Sie 1.000 cm³ ein. Ergebnis: Radius ${f(num(einLiter, 'radius'), 2)} cm, Durchmesser ${f(num(einLiter, 'diameter'), 2)} cm. Ein Würfel mit gleichem Inhalt hat dagegen 10 cm Kantenlänge.`,
+      },
+      {
+        question: 'Wie berechne ich das Materialvolumen einer Hohlkugel?',
+        answer: `Rechnen Sie zweimal: einmal mit dem Außendurchmesser, einmal mit dem Innendurchmesser, und ziehen Sie die Volumen voneinander ab. Bei 30 cm außen und 2 mm Wandstärke ist der Innendurchmesser 29,6 cm. Das ergibt ${fx(num(hohlAussen, 'volume'), 1)} cm³ − ${fx(num(hohlInnen, 'volume'), 1)} cm³ = ${fx(hohlMaterial, 1)} cm³ Material. Bei dünnen Wänden reicht auch Oberfläche mal Wandstärke: ${fx(num(hohlAussen, 'surface'), 1)} cm² × 0,2 cm = ${fx(hohlNaeherung, 1)} cm³, etwas zu viel, weil die Innenseite kleiner ist.`,
+      },
+      {
+        question: 'Wie viele kleine Kugeln passen in einen Behälter?',
+        answer: `Selbst perfekt gestapelt füllen gleich große Kugeln nur π / √18 ≈ ${f(packDichte * 100, 2)} % des Raums, der Rest sind Lücken. Eine Murmel mit 1,6 cm Durchmesser hat ${f(num(murmel, 'volume'), 2)} cm³. In ein 1-Liter-Glas passen deshalb höchstens ${f(murmelMax, 0)} Stück. Geschüttet und an den Glaswänden bleiben mehr Lücken, die tatsächliche Zahl liegt darunter. Zum Schätzen lohnt sich ein Probeversuch mit einem kleinen Messbecher.`,
       },
     ],
   },

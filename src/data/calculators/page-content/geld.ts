@@ -107,10 +107,38 @@ const FWD_ROWS = [12, 24, 36, 48, 60].map((m) => {
   return { m, zins: prim(r), markup: sec(r, 'markup'), rate: sec(r, 'monthlyRate') };
 });
 const FWD_36 = FWD_ROWS.find((r) => r.m === 36)!;
+// Annuität über 10 Jahre Zinsbindung mit der Rate aus dem Rechner (2 % anfängliche Tilgung)
+const fwdTenYears = (loan: number, zins: number, rate: number) => {
+  let balance = loan;
+  let interest = 0;
+  for (let i = 0; i < 120; i++) {
+    const z = (balance * zins) / 1200;
+    interest += z;
+    balance -= rate - z;
+  }
+  return { interest, balance };
+};
+const FWD_36_10Y = fwdTenYears(200000, FWD_36.zins, FWD_36.rate);
+const FWD_SCENARIOS = [3, 3.5, 4, 4.5, 5, 5.5].map((z) => {
+  const rate = sec(fwdCalc({ loanAmount: 200000, currentRate: z, forwardMonths: 0, monthlyMarkup: 0.02 }), 'monthlyRate');
+  return { z, rate, ...fwdTenYears(200000, z, rate) };
+});
+const FWD_30 = fwd(30);
+const FWD_30_LOWER = fwdCalc({ loanAmount: 190000, currentRate: 3.5, forwardMonths: 30, monthlyMarkup: 0.02 });
+const FWD_DEF = fwdCalc({ loanAmount: 180000, currentRate: 3.5, forwardMonths: 24, monthlyMarkup: 0.02 });
+const FWD_DEF_NOW = fwdCalc({ loanAmount: 180000, currentRate: 3.5, forwardMonths: 0, monthlyMarkup: 0.02 });
+const FWD_DEF_10Y = fwdTenYears(180000, prim(FWD_DEF), sec(FWD_DEF, 'monthlyRate'));
+const FWD_DEF_NOW_10Y = fwdTenYears(180000, prim(FWD_DEF_NOW), sec(FWD_DEF_NOW, 'monthlyRate'));
 
 // ---------- Dispo ----------
 const dispoCalc = inline('dispozins-rechner');
 const dispo = (amount: number, days: number, rate = 12) => prim(dispoCalc({ overdraftAmount: amount, dispoRate: rate, days }));
+// Abbau von 3.000 € Dauer-Dispo mit 500 € pro Monat (30 Tage je Monat, 12 % Beispielzins)
+const DISPO_PAYDOWN = [3000, 2500, 2000, 1500, 1000, 500].map((balance, i) => ({ month: i + 1, balance, interest: dispo(balance, 30) }));
+const DISPO_PAYDOWN_SUM = DISPO_PAYDOWN.reduce((s, r) => s + r.interest, 0);
+const DISPO_STAY_180 = dispo(3000, 180);
+const DISPO_MONTHEND_MONTH = dispo(1200, 10);
+const DISPO_PER_DAY = [8, 10, 12, 14].map((rate) => ({ rate, perDay: sec(dispoCalc({ overdraftAmount: 1000, dispoRate: rate, days: 1 }), 'perDay') }));
 
 // ---------- Sondertilgung ----------
 const SONDER_ROWS = [0, 2500, 5000, 10000, 12500].map((sp) => {
@@ -139,6 +167,26 @@ const ZW_GAP_12 = prim(zwCalc({ loan: ZW_GAP, rate: 5, months: 12 }));
 const infl = (rate: number, years: number) => calculateInflation({ amount: 1000, inflationRate: rate, years });
 const INFL_ROWS = [10, 20, 30].map((y) => ({ y, i2: infl(2, y), i3: infl(3, y), i5: infl(5, y) }));
 const REAL_RAISE = (1.03 / 1.02 - 1) * 100;
+// Inflationsraten (VPI, Jahresdurchschnitt, Basis 2020 = 100) laut Statistischem Bundesamt, Pressemitteilung Nr. 019 vom 16.01.2026
+const VPI_RATES = [
+  { year: 2021, rate: 3.1 },
+  { year: 2022, rate: 6.9 },
+  { year: 2023, rate: 5.9 },
+  { year: 2024, rate: 2.2 },
+  { year: 2025, rate: 2.2 },
+];
+const VPI_CHAIN = VPI_RATES.reduce<Array<{ year: number; rate: number; need: number; power: number }>>((acc, { year, rate }) => {
+  const prev = acc.length ? acc[acc.length - 1] : { need: 1000, power: 1000 };
+  const need = sec(calculateInflation({ amount: prev.need, inflationRate: rate, years: 1 }), 'futureNominal');
+  const power = prim(calculateInflation({ amount: prev.power, inflationRate: rate, years: 1 }));
+  return [...acc, { year, rate, need, power }];
+}, []);
+const VPI_LAST = VPI_CHAIN[VPI_CHAIN.length - 1];
+const VPI_SUM = VPI_RATES.reduce((s, r) => s + r.rate, 0);
+const VPI_AVG = (Math.pow(VPI_LAST.need / 1000, 1 / VPI_RATES.length) - 1) * 100;
+const VPI_AVG_CHECK = calculateInflation({ amount: 1000, inflationRate: VPI_AVG, years: VPI_RATES.length });
+const INFL_3_20 = infl(3, 20);
+const INFL_2025 = infl(2.2, 1);
 
 // ---------- Tagesgeld ----------
 const tgCalc = inline('tagesgeld-rechner');
@@ -163,6 +211,22 @@ const FG_YEAR = fgInterest(1);
 const FG_ROWS = [1, 2, 3, 5].map((y) => ({ y, compound: fgInterest(y), payout: FG_YEAR * y }));
 const FG_5 = FG_ROWS.find((r) => r.y === 5)!;
 const FG_TAX_5 = Math.max(0, FG_5.compound - PAUSCH_SINGLE) * CAPITAL_TAX;
+const fgAt = (principal: number, interestRate: number, years: number) => fgCalc({ principal, interestRate, years });
+// Festgeld-Treppe: 30.000 € auf drei Stufen zu je 10.000 €, Beispielzinsen je Laufzeit
+const FG_LADDER = [
+  { years: 1, rate: 2.5 },
+  { years: 2, rate: 2.8 },
+  { years: 3, rate: 3 },
+].map((s) => ({ ...s, interest: prim(fgAt(10000, s.rate, s.years)), endVal: sec(fgAt(10000, s.rate, s.years), 'endVal') }));
+// Mindererlös der kurzen Stufen gegenüber dem Dreijahreszins über dieselbe Dauer
+const FG_LADDER_COST = FG_LADDER.reduce((s, r) => s + prim(fgAt(10000, 3, r.years)) - r.interest, 0);
+// Einlagensicherung: Deckungssumme 100.000 € je Einleger und Bank, einschließlich Zinsen (§§ 7, 8 EinSiG)
+const EINLAGEN_LIMIT = 100000;
+const fgMaxCovered = (rate: number, years: number) => Math.floor(EINLAGEN_LIMIT / sec(fgAt(1, rate, years), 'endVal'));
+const FG_UNCOVERED_5 = sec(fgAt(EINLAGEN_LIMIT, 3, 5), 'endVal') - EINLAGEN_LIMIT;
+// 100 € Zinsen im Monat = 1.200 € im Jahr
+const fgNeededFor = (yearly: number, rate: number) => yearly / prim(fgAt(1, rate, 1));
+const FG_1200_NET = 1200 - Math.max(0, 1200 - PAUSCH_SINGLE) * CAPITAL_TAX;
 
 // ---------- ETF ----------
 const etfCalc = inline('etf-sparplan-rechner');
@@ -205,6 +269,49 @@ const KAP_ETF_GAIN = 4000;
 const KAP_ETF_TAXABLE = KAP_ETF_GAIN * 0.7; // Aktienfonds: 30 % Teilfreistellung (§ 20 Abs. 1 InvStG)
 const KAP_ETF_WITH = prim(kap(KAP_ETF_TAXABLE, 'single'));
 const KAP_ETF_WITHOUT = prim(kap(KAP_ETF_GAIN, 'single'));
+
+// ---------- Rendite: brutto bis real (steht hier, weil kap() erst ab dem Kapitalertragsteuer-Block existiert) ----------
+const ret = (start: number, end: number, years: number) => calculateReturn({ initialInvestment: start, finalValue: end, years });
+const R_FEE = 15; // Beispiel-Ordergebühr je Kauf und Verkauf
+const R_INFL = 2; // Beispiel-Inflation p. a.
+const R_BUY = 10000 + R_FEE;
+const R_SELL = 16500 - R_FEE;
+const R_GAIN = R_SELL - R_BUY;
+const R_TAX = prim(kap(R_GAIN, 'single'));
+const R_NET = R_SELL - R_TAX;
+const R_REAL = prim(calculateInflation({ amount: R_NET, inflationRate: R_INFL, years: 5 }));
+const R_STEPS = [
+  { label: 'Brutto, ohne Kosten', start: 10000, end: 16500 },
+  { label: 'Nach Ordergebühren', start: R_BUY, end: R_SELL },
+  { label: 'Nach Abgeltungsteuer und Soli', start: R_BUY, end: R_NET },
+  { label: 'Real, in heutiger Kaufkraft', start: R_BUY, end: R_REAL },
+].map(({ label, start, end }) => {
+  const r = ret(start, end, 5);
+  return { label, end, profit: sec(r, 'profit'), cagr: prim(r) };
+});
+const R_SIMPLE_ROWS = [[30, 3], [65, 5], [150, 10], [300, 20]].map(([t, y]) => {
+  const r = ret(10000, 10000 * (1 + t / 100), y);
+  return [`+${num(t)} %`, `${y} Jahre`, pct(sec(r, 'totalReturn') / y), pct(prim(r))];
+});
+const R_MONTHS_OK = prim(ret(10000, 12000, 2.25));
+const R_MONTHS_WRONG = prim(ret(10000, 12000, 2.3));
+const R_DIV_WITHOUT = prim(ret(5000, 6000, 4));
+const R_DIV_WITH = prim(ret(5000, 6600, 4));
+// Nachkauf: 10.000 € bei t = 0, 5.000 € bei t = 2, Depotwert 19.000 € bei t = 5; interner Zinsfuß per Bisektion
+const R_IRR = (() => {
+  let lo = -0.99;
+  let hi = 1;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (10000 * (1 + mid) ** 5 + 5000 * (1 + mid) ** 3 > 19000) hi = mid;
+    else lo = mid;
+  }
+  return ((lo + hi) / 2) * 100;
+})();
+const R_IRR_NAIVE = prim(ret(10000, 19000, 5));
+const R_IRR_SUM = prim(ret(15000, 19000, 5));
+const R_NEG = ret(10000, 8000, 4);
+const R_NEG_BACK = prim(ret(8000, 10000, 4));
 
 // ---------- Maximaler Kredit ----------
 const maxKreditCalc = inline('maximaler-kredit-rechner');
@@ -423,6 +530,31 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
           `Der Aufschlag wirkt wie eine Versicherungsprämie gegen steigende Zinsen. Er rechnet sich nur, wenn der Zins für Ihre Anschlussfinanzierung bei Ablauf der Zinsbindung höher liegt als der gesicherte Forward-Zins. Bei ${FWD_36.m} Monaten Vorlauf müsste der Zins im Beispiel bis dahin um mehr als ${num(FWD_36.markup, 2)} Prozentpunkte steigen.`,
         ].join('\n\n'),
       },
+      {
+        title: 'Forward-Darlehen oder abwarten: zehn Jahre im Vergleich',
+        content: [
+          `Gleiches Beispiel mit ${FWD_36.m} Monaten Vorlauf: Das Forward-Darlehen zu ${pct(FWD_36.zins)} kostet ${eur(FWD_36.rate)} im Monat. In zehn Jahren Zinsbindung fallen damit ${eur0(FWD_36_10Y.interest)} Zinsen an, danach bleiben ${eur0(FWD_36_10Y.balance)} Restschuld. So sähe die Anschlussfinanzierung ohne Forward-Darlehen aus, je nachdem, wo der Zins in drei Jahren steht (ebenfalls 2 % anfängliche Tilgung, Zinssätze als Beispiele):`,
+          table(
+            ['Zins bei Ablauf', 'Monatsrate', 'Zinsen in 10 Jahren', 'Restschuld nach 10 Jahren', 'Zinsen im Vergleich zum Forward-Darlehen'],
+            FWD_SCENARIOS.map(({ z, rate, interest, balance }) => {
+              const diff = interest - FWD_36_10Y.interest;
+              return [pct(z), eur(rate), eur0(interest), eur0(balance), `${diff >= 0 ? '+' : '−'}${eur0(Math.abs(diff))}`];
+            }),
+          ),
+          `Liegt der Zins in drei Jahren unter ${pct(FWD_36.zins)}, war das Abwarten günstiger, darüber das Forward-Darlehen. Ein Minus in der letzten Spalte ist also der Preis der Absicherung, ein Plus ihr Ertrag. Weil bei 2 % Anfangstilgung eine höhere Rate auch schneller tilgt, sinkt die Restschuld bei höherem Zins etwas stärker. Das gleicht die Mehrzinsen aber bei Weitem nicht aus.`,
+        ].join('\n\n'),
+      },
+      {
+        title: 'Schritt für Schritt: Anschlussfinanzierung in 30 Monaten absichern',
+        content: [
+          `Ihre Zinsbindung endet in 30 Monaten, eine sofortige Anschlussfinanzierung kostet heute 3,5 % (Beispielzins). So gehen Sie vor:\n`,
+          `1. **Restschuld ermitteln:** Im Tilgungsplan Ihrer Bank steht die Restschuld zum Ende der Zinsbindung, hier ${eur0(200000)}.`,
+          `2. **Sondertilgungen abziehen:** Wollen Sie vorher noch ${eur0(10000)} sondertilgen, vereinbaren Sie nur ${eur0(190000)}. Die Rate liegt dann bei ${eur(sec(FWD_30_LOWER, 'monthlyRate'))} statt ${eur(sec(FWD_30, 'monthlyRate'))}. Nehmen Sie später weniger ab als vereinbart, kann die Bank für den Rest eine Nichtabnahmeentschädigung verlangen.`,
+          `3. **Aufschlag ausrechnen:** 30 Monate × 0,02 Prozentpunkte ergeben ${num(sec(FWD_30, 'markup'), 2)} Prozentpunkte, der Forward-Zins liegt bei ${pct(prim(FWD_30))}.`,
+          `4. **Schwelle festhalten:** Das Geschäft geht nur auf, wenn eine sofortige Anschlussfinanzierung in 30 Monaten mehr als ${pct(prim(FWD_30))} kostet.`,
+          `5. **Angebote am Forward-Zins vergleichen:** Ein kleiner Aufschlag hilft nicht, wenn der Ausgangszins der Bank höher ist. Maßgeblich ist der Zins, den Sie am Ende zahlen, plus Kosten für Grundschuld und Notar bei einem Bankwechsel.`,
+        ].join('\n'),
+      },
     ],
     faqs: [
       {
@@ -432,6 +564,14 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Gibt es bei langer Zinsbindung eine Alternative zum Forward-Darlehen?',
         answer: 'Haben Sie eine Zinsbindung von mehr als zehn Jahren vereinbart, können Sie das Darlehen zehn Jahre nach vollständiger Auszahlung mit sechs Monaten Frist kündigen (§ 489 Abs. 1 Nr. 2 BGB), ohne Vorfälligkeitsentschädigung. Ein Forward-Darlehen kann dann auf diesen früheren Zeitpunkt abgestimmt werden, statt auf das Ende der Zinsbindung.',
+      },
+      {
+        question: 'Was kostet der Forward-Aufschlag über zehn Jahre Zinsbindung?',
+        answer: `Mit den Standardwerten des Rechners (${eur0(180000)}, 24 Monate Vorlauf, 3,5 % plus 0,02 Prozentpunkte je Monat) steigt der Zins auf ${pct(prim(FWD_DEF))} und die Rate von ${eur(sec(FWD_DEF_NOW, 'monthlyRate'))} auf ${eur(sec(FWD_DEF, 'monthlyRate'))}. In zehn Jahren zahlen Sie damit ${eur0(FWD_DEF_10Y.interest)} statt ${eur0(FWD_DEF_NOW_10Y.interest)} Zinsen, also ${eur0(FWD_DEF_10Y.interest - FWD_DEF_NOW_10Y.interest)} mehr. Von den Mehrraten über insgesamt ${eur0((sec(FWD_DEF, 'monthlyRate') - sec(FWD_DEF_NOW, 'monthlyRate')) * 120)} fließen ${eur0(FWD_DEF_NOW_10Y.balance - FWD_DEF_10Y.balance)} in die Tilgung. Das gilt im Vergleich zu einem Zins, der in zwei Jahren unverändert bei 3,5 % liegt.`,
+      },
+      {
+        question: 'Kann ich ein Forward-Darlehen widerrufen, wenn die Zinsen bis zum Start sinken?',
+        answer: 'Nur in den ersten 14 Tagen. Das Widerrufsrecht für Verbraucherdarlehen (§ 495 Abs. 1 und § 355 Abs. 2 BGB) beginnt mit dem Vertragsschluss und dem Erhalt der Vertragsunterlagen (§ 356b Abs. 1 BGB), nicht erst mit der Auszahlung. Bei einem Jahr oder mehr Vorlauf ist die Frist also längst abgelaufen, wenn das Darlehen beginnt. Fehlen Pflichtangaben im Vertrag, beginnt die Frist später. Bei Immobiliardarlehen erlischt das Widerrufsrecht aber spätestens zwölf Monate und 14 Tage nach Vertragsschluss (§ 356b Abs. 2 BGB).',
       },
     ],
   },
@@ -449,6 +589,20 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
           `Ein kurzer Ausrutscher zum Monatsende kostet wenig. Teuer wird der Dauer-Dispo: ${eur0(3000)} über ein halbes Jahr kosten ${eur(dispo(3000, 180))}. Wer regelmäßig im Minus ist, sollte den Betrag mit einem Ratenkredit ablösen und den Dispo-Rahmen danach senken lassen, damit er nicht erneut ausgeschöpft wird.`,
         ].join('\n\n'),
       },
+      {
+        title: 'Raus aus dem Dauer-Dispo: 3.000 € in sechs Monaten abbauen',
+        content: [
+          'Angenommen, Ihr Konto steht seit Wochen bei −3.000 € und Ihre Bank verlangt 12 % Dispozins (Beispielwert). So gehen Sie vor:\n',
+          '1. **Zinssatz und Saldo prüfen:** Den genauen Dispozins finden Sie im Preis- und Leistungsverzeichnis oder auf dem Rechnungsabschluss Ihres Kontos.',
+          '2. **Feste Abbaurate festlegen:** Planen Sie, wie viel Sie jeden Monat weniger ausgeben, als hereinkommt. Hier sind es 500 €, um die das Minus jeden Monat schrumpft.',
+          '3. **Rahmen mitsenken:** Lassen Sie den Dispo-Rahmen in Stufen herabsetzen, damit der frei gewordene Spielraum nicht wieder verbraucht wird.\n',
+          table(
+            ['Monat', 'Saldo im Monat', 'Dispozinsen (30 Tage)'],
+            DISPO_PAYDOWN.map(({ month, balance, interest }) => [month, `−${eur0(balance)}`, eur(interest)]),
+          ),
+          `\nZusammen kostet der Abbau ${eur(DISPO_PAYDOWN_SUM)} Zinsen. Bleibt das Konto dagegen ein halbes Jahr bei −${eur0(3000)}, sind es ${eur(DISPO_STAY_180)}, und die Schuld ist danach immer noch da. Je nach Bank werden die Zinsen monatlich oder vierteljährlich belastet und erhöhen dann selbst den Saldo; das ist in der Tabelle nicht eingerechnet. Schaffen Sie keine 500 € im Monat, ist ein Ratenkredit mit fester Laufzeit meist der verlässlichere Weg, weil er Sie zur regelmäßigen Tilgung zwingt.`,
+        ].join('\n'),
+      },
     ],
     faqs: [
       {
@@ -458,6 +612,14 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Was kostet es, wenn das Konto ein ganzes Jahr mit 2.000 € im Minus ist?',
         answer: `Bei 12 % Dispozins rechnet der Rechner mit ${eur(dispo(2000, 365))} für 365 Tage. Bei 9 % wären es ${eur(dispo(2000, 365, 9))}, bei 15 % ${eur(dispo(2000, 365, 15))}. Schon ein paar Prozentpunkte Unterschied machen bei Dauernutzung spürbar etwas aus.`,
+      },
+      {
+        question: 'Wie viel kosten 1.000 € Dispo pro Tag?',
+        answer: `Bei den Beispielzinssätzen ${DISPO_PER_DAY.map(({ rate, perDay }) => `${pct(rate, 0)}: ${eur(perDay)}`).join(', ')} pro Tag. Ein Wochenende mit drei Tagen im Minus kostet bei 12 % also ${eur(dispo(1000, 3))}. Für einen Betrag, der nur ein paar Tage bis zum Gehaltseingang überbrückt wird, ist der Dispo daher kein großes Problem.`,
+      },
+      {
+        question: 'Was kostet es, wenn ich jeden Monat ein paar Tage vor dem Gehalt im Minus bin?',
+        answer: `Mit ${eur0(1200)} für 10 Tage im Monat bei 12 % Beispielzins sind es ${eur(DISPO_MONTHEND_MONTH)} pro Monat, aufs Jahr ${eur(DISPO_MONTHEND_MONTH * 12)}. Das ist wenig, verdeckt aber, dass das Geld bis zum Monatsende nicht reicht. Gelingt es einmal, ${eur0(1200)} als Puffer auf dem Konto stehen zu lassen, fallen diese Zinsen ganz weg.`,
       },
     ],
   },
@@ -548,6 +710,25 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
           'Für die Altersvorsorge heißt das: Eine heute geplante Monatsrente muss in 30 Jahren deutlich höher sein, um denselben Lebensstandard zu sichern. Rechnen Sie Ihr Ziel deshalb immer in Euro von morgen um.',
         ].join('\n\n'),
       },
+      {
+        title: 'Inflation in Deutschland 2021 bis 2025: was aus 1.000 € geworden ist',
+        content: [
+          'Jahresdurchschnitte des Verbraucherpreisindex laut Statistischem Bundesamt (Basis 2020 = 100). Jedes Jahr baut auf dem Preisniveau des Vorjahres auf:',
+          table(
+            ['Jahr', 'Inflationsrate (VPI)', 'Einkauf für 1.000 € von 2020 kostet', 'Kaufkraft von 1.000 € aus 2020'],
+            VPI_CHAIN.map(({ year, rate, need, power }) => [year, pct(rate, 1), eur(need), eur(power)]),
+          ),
+          `Was 2020 ${eur0(1000)} gekostet hat, kostete 2025 im Schnitt ${eur(VPI_LAST.need)}. Das passt zum Indexstand von 121,9 für 2025. Über die fünf Jahre entspricht das einer durchschnittlichen Inflation von ${pct(VPI_AVG)} pro Jahr: Geben Sie diesen Wert mit 5 Jahren in den Rechner ein, erhalten Sie denselben Bedarf von ${eur(sec(VPI_AVG_CHECK, 'futureNominal'))}. Für Ihre eigenen Ausgaben kann die Teuerung abweichen, weil Ihr Warenkorb anders zusammengesetzt ist als der Durchschnitt.`,
+        ].join('\n\n'),
+      },
+      {
+        title: 'Drei typische Rechenfehler bei der Inflation',
+        content: [
+          `1. **Raten addieren statt verketten:** Die Raten von 2021 bis 2025 ergeben addiert ${pct(VPI_SUM, 1)}, die Preise sind aber um ${pct((VPI_LAST.need / 1000 - 1) * 100, 1)} gestiegen. Jede Teuerung wirkt auf das bereits höhere Preisniveau, deshalb multipliziert der Rechner mit (1 + Rate) für jedes Jahr.`,
+          `2. **Kaufkraftverlust und Mehrbedarf verwechseln:** Bei 3 % über 20 Jahre verliert Ihr Geld ${pct(sec(INFL_3_20, 'lossPercent'), 1)} Kaufkraft. Für denselben Einkauf brauchen Sie aber ${pct((sec(INFL_3_20, 'futureNominal') / 1000 - 1) * 100, 1)} mehr Geld. Beide Zahlen beschreiben dasselbe, nur aus unterschiedlicher Richtung.`,
+          '3. **Eine Monatsrate als Jahreswert nehmen:** Die monatlich gemeldete Inflationsrate vergleicht einen Monat mit demselben Monat des Vorjahres. Im Dezember 2025 lag sie bei 1,8 %, der Jahresdurchschnitt 2025 bei 2,2 %. Für Rechnungen über mehrere Jahre eignen sich Jahresdurchschnitte besser als ein einzelner Monatswert.',
+        ].join('\n'),
+      },
     ],
     faqs: [
       {
@@ -556,7 +737,15 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
       },
       {
         question: 'Wie prüfe ich, ob mein Gehalt oder Zins die Inflation schlägt?',
-        answer: `Teilen Sie (1 + Steigerung) durch (1 + Inflation) und ziehen Sie 1 ab. Eine Gehaltserhöhung von 3 % bei 2 % Inflation ergibt real ${pct(REAL_RAISE)} mehr Kaufkraft, etwas weniger als die einfache Differenz von 1 Prozentpunkt. Für Zinsen nach Steuern hilft der [Realzins-Rechner](/rechner/realzins-rechner/).`,
+        answer: `Teilen Sie (1 + Steigerung) durch (1 + Inflation) und ziehen Sie 1 ab. Eine Gehaltserhöhung von 3 % bei 2 % Inflation ergibt real ${pct(REAL_RAISE)} mehr Kaufkraft, etwas weniger als die einfache Differenz von 1 Prozentpunkt. Bei Zinsen setzen Sie den Satz nach Abgeltungsteuer ein, sobald Ihr Sparer-Pauschbetrag ausgeschöpft ist.`,
+      },
+      {
+        question: 'Wie hoch war die Inflation in Deutschland 2025?',
+        answer: `Nach dem Statistischen Bundesamt stiegen die Verbraucherpreise 2025 im Jahresdurchschnitt um 2,2 %, genauso stark wie 2024. Ohne Nahrungsmittel und Energie lag die Rate bei 2,8 %, der europäisch harmonisierte Index HVPI bei 2,3 %. Für ${eur0(1000)} auf dem Konto ohne Zinsen bedeutet das ein Jahr später eine Kaufkraft von ${eur(prim(INFL_2025))}.`,
+      },
+      {
+        question: 'Warum gibt es für 2022 zwei Inflationsraten, 7,9 % und 6,9 %?',
+        answer: 'Beide Werte stammen vom Statistischen Bundesamt. Im Januar 2023 meldete es 7,9 %, damals noch auf Basis 2015. Mit dem Berichtsmonat Januar 2023 wurde der Index auf das Basisjahr 2020 umgestellt und ab Januar 2020 neu berechnet, mit aktualisierten Gewichten des Warenkorbs. Seitdem gilt für 2022 der Wert 6,9 %. Für Rechnungen mit dem heutigen Index nehmen Sie die revidierten Zahlen.',
       },
     ],
   },
@@ -613,6 +802,31 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
         title: 'Steuern: Auszahlung am Laufzeitende kann teurer sein',
         content: `Werden alle Zinsen erst am Ende gutgeschrieben, versteuern Sie sie in diesem einen Jahr. Im Beispiel kommen nach fünf Jahren ${eur(FG_5.compound)} auf einmal. Über dem Sparer-Pauschbetrag von ${eur0(PAUSCH_SINGLE)} kostet das ${eur(FG_TAX_5)} Abgeltungsteuer und Soli (ohne Kirchensteuer). Bei jährlicher Gutschrift von ${eur(FG_YEAR)} bliebe alles steuerfrei, wenn Sie keine anderen Kapitalerträge haben.`,
       },
+      {
+        title: 'Festgeld-Treppe mit 30.000 € Schritt für Schritt',
+        content: [
+          'Sie möchten 30.000 € fest anlegen, aber nicht alles für drei Jahre binden. Beispielzinsen: 2,5 % für ein Jahr, 2,8 % für zwei Jahre, 3 % für drei Jahre.\n',
+          '1. **Aufteilen:** Je 10.000 € gehen in ein Festgeld mit ein, zwei und drei Jahren Laufzeit.',
+          '2. **Wiederanlegen:** Wird eine Stufe fällig, legen Sie sie für drei Jahre neu an, sofern Sie das Geld nicht brauchen.',
+          '3. **Ergebnis:** Ab dem dritten Jahr wird jedes Jahr ein Drittel frei, und alle Stufen laufen zum Dreijahreszins.\n',
+          table(
+            ['Stufe', 'Beispielzins', 'Zinsen', 'Auszahlung bei Fälligkeit'],
+            FG_LADDER.map(({ years, rate, interest, endVal }) => [`${years} ${years === 1 ? 'Jahr' : 'Jahre'}`, pct(rate, 1), eur(interest), eur(endVal)]),
+          ),
+          `\nDie Flexibilität hat einen Preis: Hätten die beiden kürzeren Stufen über dieselbe Dauer ebenfalls 3 % bekommen, wären es zusammen ${eur(FG_LADDER_COST)} mehr Zinsen gewesen. Dafür kommen Sie schon nach einem Jahr an ein Drittel des Geldes, ohne auf eine vorzeitige Auflösung angewiesen zu sein. Prüfen Sie vor jeder Fälligkeit, ob die Bank automatisch verlängert und zu welchem Zins, und vergleichen Sie dann neu.`,
+        ].join('\n'),
+      },
+      {
+        title: 'Einlagensicherung: die Zinsen zählen mit',
+        content: [
+          `Die gesetzliche Einlagensicherung deckt je Einleger und Bank ${eur0(EINLAGEN_LIMIT)} (§ 8 EinSiG). Maßgeblich ist die Summe aller Ihrer Einlagen bei dieser Bank, einschließlich der aufgelaufenen Zinsen (§ 7 EinSiG). Wer ${eur0(EINLAGEN_LIMIT)} für fünf Jahre zu 3 % anlegt, hat am Ende ${eur(FG_UNCOVERED_5)} oberhalb der Deckungssumme. So viel können Sie höchstens anlegen, damit das Guthaben bis zur Fälligkeit gedeckt bleibt (Beispielzinsen, keine weiteren Konten bei derselben Bank):`,
+          table(
+            ['Laufzeit', '2,5 %', '3 %', '3,5 %'],
+            [1, 3, 5].map((y) => [`${y} ${y === 1 ? 'Jahr' : 'Jahre'}`, ...[2.5, 3, 3.5].map((r) => `${formatNumber(fgMaxCovered(r, y), 0)} €`)]),
+          ),
+          'Bei einem Gemeinschaftskonto zählt der Anteil jedes Inhabers, ohne andere Vereinbarung zu gleichen Teilen. Zwei Inhaber sind so zusammen bis 200.000 € gesichert, wenn keiner weitere Einlagen bei dieser Bank hat. Erlöse aus dem Verkauf einer selbst genutzten Wohnimmobilie sind vorübergehend bis 500.000 € geschützt, in der Regel aber nur sechs Monate ab Gutschrift und nur auf schriftlichen Antrag mit Nachweis. Für ein Festgeld mit längerer Laufzeit gilt danach wieder die normale Deckungssumme.',
+        ].join('\n\n'),
+      },
     ],
     faqs: [
       {
@@ -622,6 +836,14 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Festgeld oder Tagesgeld, wenn beide gleich viel Zins bieten?',
         answer: 'Dann spricht viel für Tagesgeld, weil Sie jederzeit an Ihr Geld kommen. Festgeld lohnt sich vor allem, wenn sein Zinssatz höher ist oder wenn Sie erwarten, dass die Tagesgeldzinsen während der Laufzeit fallen: Der Festzins bleibt dann bis zum Ende gleich.',
+      },
+      {
+        question: 'Wie viel Festgeld brauche ich für 100 € Zinsen im Monat?',
+        answer: `100 € im Monat sind ${eur0(1200)} Zinsen im Jahr. Dafür brauchen Sie bei 2,5 % Beispielzins ${eur0(fgNeededFor(1200, 2.5))}, bei 3 % ${eur0(fgNeededFor(1200, 3))} und bei 3,5 % ${eur0(fgNeededFor(1200, 3.5))}. Festgeld zahlt die Zinsen allerdings nicht monatlich, sondern meist jährlich oder am Laufzeitende. Nach Abgeltungsteuer und Soli auf den Teil über dem Sparer-Pauschbetrag bleiben von ${eur0(1200)} noch ${eur(FG_1200_NET)} (ohne Kirchensteuer, ohne andere Kapitalerträge).`,
+      },
+      {
+        question: 'Ist Festgeld bei einer Bank im EU-Ausland genauso abgesichert?',
+        answer: `Ja, in derselben Höhe: Die Richtlinie 2014/49/EU schreibt in allen EU-Staaten eine Deckung von ${eur0(EINLAGEN_LIMIT)} je Einleger und Bank vor. Zuständig ist aber das Sicherungssystem im Sitzland der Bank, auch wenn Sie das Festgeld über ein deutsches Zinsportal abschließen. Außerdem behält eine Bank ohne deutsche Niederlassung keine deutsche Abgeltungsteuer ein, Sie erklären die Zinsen selbst in der Anlage KAP.`,
       },
     ],
   },
@@ -663,8 +885,41 @@ export const GELD_PAGE_CONTENT: PageContentMap = {
           table(['Verlust', 'Nötiger Gewinn bis zum Ausgangswert'], LOSS_ROWS.map(({ loss, need }) => [`−${loss} %`, `+${num(need, 2)} %`])),
         ].join('\n\n'),
       },
+      {
+        title: 'Von der Bruttorendite zur realen Rendite: das Beispiel Schritt für Schritt',
+        content: [
+          `Das Rechenbeispiel oben (aus ${eur0(10000)} werden in 5 Jahren ${eur0(16500)}) zeigt die Rendite vor Kosten, Steuern und Inflation. Was davon wirklich bleibt, ermitteln Sie mit demselben Rechner, indem Sie Einsatz und Endwert nacheinander anpassen. Annahmen nur als Beispiel: je ${eur0(R_FEE)} Ordergebühr beim Kauf und beim Verkauf, reiner Kursgewinn einer Einzelaktie ohne Dividende, Single ohne Kirchensteuer, Sparer-Pauschbetrag von ${eur0(LEGAL_VALUES_2026.sparerPauschbetragSingle.value)} noch frei, ${num(R_INFL)} % Inflation pro Jahr.`,
+          table(['Stufe', 'Endwert', 'Gewinn', 'Jährliche Rendite (CAGR)'], R_STEPS.map(({ label, end, profit, cagr }) => [label, eur(end), eur(profit), pct(cagr)])),
+          [
+            `1. **Kosten:** Die Kaufgebühr erhöht den Einsatz auf ${eur0(R_BUY)}, die Verkaufsgebühr senkt den Erlös auf ${eur0(R_SELL)}. Beide Gebühren mindern auch den steuerpflichtigen Gewinn.`,
+            `2. **Steuer:** Vom Gewinn (${eur0(R_GAIN)}) bleibt der Pauschbetrag steuerfrei, auf den Rest fallen 26,375 % Abgeltungsteuer samt Soli an, hier ${eur(R_TAX)}. Übrig bleiben ${eur(R_NET)}, die Sie als neuen Endwert eintragen.`,
+            `3. **Inflation:** Diese ${eur(R_NET)} haben nach 5 Jahren mit ${num(R_INFL)} % Teuerung die Kaufkraft von ${eur(R_REAL)} heute. Mit diesem Endwert zeigt der Rechner die reale Jahresrendite.`,
+          ].join('\n'),
+          `Aus ${pct(R_STEPS[0].cagr)} brutto werden so ${pct(R_STEPS[3].cagr)} real pro Jahr. In diesem Beispiel fallen Gebühren und Steuer nur beim Kauf und Verkauf an. Laufende Kosten wie die Verwaltungsgebühr eines Fonds oder jährlich versteuerte Ausschüttungen kommen in der Praxis in jedem Jahr hinzu.`,
+        ].join('\n\n'),
+      },
+      {
+        title: 'Typische Rechenfehler bei der Rendite',
+        content: [
+          '**Gesamtrendite durch die Jahre teilen:** Das ist der häufigste Fehler. Er ignoriert den Zinseszins und überschätzt die Jahresrendite, und zwar umso stärker, je länger die Haltedauer ist:',
+          table(['Gesamtrendite', 'Haltedauer', 'Gesamtrendite ÷ Jahre', 'Tatsächliche CAGR'], R_SIMPLE_ROWS),
+          [
+            `- **Monate falsch umgerechnet:** 2 Jahre und 3 Monate sind 2,25 Jahre, nicht 2,3. Teilen Sie die Monate durch 12. Für ${eur0(10000)} → ${eur0(12000)} ergibt das ${pct(R_MONTHS_OK)} statt ${pct(R_MONTHS_WRONG)} pro Jahr.`,
+            `- **Ausschüttungen vergessen:** Dividenden landen meist auf dem Verrechnungskonto und fehlen im Depotwert. Wer eine Aktie für ${eur0(5000)} kauft, nach 4 Jahren für ${eur0(6000)} verkauft und zwischendurch ${eur0(600)} Dividende erhalten hat, trägt ${eur0(6600)} als Endwert ein: ${pct(R_DIV_WITH)} statt ${pct(R_DIV_WITHOUT)} pro Jahr.`,
+            '- **Endwert ohne Verkaufskosten:** Der Depotwert ist noch kein Erlös. Ziehen Sie Ordergebühr und, wenn Sie mit dem Netto rechnen wollen, die fällige Steuer vorher ab.',
+          ].join('\n'),
+        ].join('\n\n'),
+      },
     ],
     faqs: [
+      {
+        question: 'Wie berechne ich die Rendite, wenn ich zwischendurch nachgekauft habe?',
+        answer: `Dann passt die einfache CAGR-Formel nicht mehr, weil die Beträge unterschiedlich lange angelegt waren. Beispiel: ${eur0(10000)} zu Beginn, nach 2 Jahren ${eur0(5000)} nachgekauft, nach 5 Jahren ist das Depot ${eur0(19000)} wert. Der Gewinn beträgt ${eur0(4000)}, nicht ${eur0(9000)}. Wer den Nachkauf ignoriert, kommt auf ${pct(R_IRR_NAIVE)} pro Jahr, wer ${eur0(15000)} → ${eur0(19000)} über volle 5 Jahre rechnet, auf zu niedrige ${pct(R_IRR_SUM)}. Richtig ist die geldgewichtete Rendite (interner Zinsfuß), bei der jede Einzahlung mit ihrer echten Laufzeit zählt: hier ${pct(R_IRR)} pro Jahr.`,
+      },
+      {
+        question: 'Was bedeutet eine negative Jahresrendite?',
+        answer: `Dass die Anlage im Schnitt jedes Jahr an Wert verloren hat. Fallen ${eur0(10000)} in 4 Jahren auf ${eur0(8000)}, zeigt der Rechner ${pct(sec(R_NEG, 'totalReturn'))} Gesamtrendite und ${pct(prim(R_NEG))} pro Jahr. Um in weiteren 4 Jahren wieder bei ${eur0(10000)} zu sein, braucht es danach ${pct(R_NEG_BACK)} pro Jahr, also mehr, als vorher jährlich verloren ging.`,
+      },
       {
         question: 'Kann ich den Renditerechner für einen Sparplan nutzen?',
         answer: 'Nur eingeschränkt. Die CAGR unterstellt, dass das ganze Kapital von Anfang an angelegt war. Beim Sparplan liegt jede Rate unterschiedlich lange im Depot, die Rendite fällt mit dieser Formel zu niedrig aus. Nutzen Sie stattdessen den [ETF-Sparplan-Rechner](/rechner/etf-sparplan-rechner/) und passen Sie die Rendite an, bis der Endwert Ihrem Depotstand entspricht.',

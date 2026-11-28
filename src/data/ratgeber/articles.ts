@@ -1,6 +1,29 @@
 import { AUTHOR_DISPLAY_NAME } from '@/config/site-owner';
 import { RatgeberArticle } from '@/types/ratgeber';
 import { WEIHNACHTSGELD_ARTICLE } from './weihnachtsgeld';
+import { CO2_PRICE_2026_CORRIDOR, EMISSION_FACTORS } from '@/data/emissions';
+import { calculateLandlordTenantCO2 } from '@/lib/calculators/co2';
+import { formatCurrency, formatNumber } from '@/lib/formatters';
+
+// Fernwärme-Artikel: Beispielgebäude, durch das Stufenmodell des CO₂-Kostenaufteilungsrechners gerechnet.
+// Netzfaktoren sind Beispielwerte; 0,328 und 0,447 kg/kWh stammen aus dem veröffentlichten Testat der
+// eins energie in sachsen (Chemnitz, Bilanzjahr 2023: FW 309-6 Carnot bzw. CO2KostAufG).
+const FW_AREA_M2 = 480;
+const FW_HEAT_KWH = 72000;
+const FW_CO2_PRICE = CO2_PRICE_2026_CORRIDOR.midpoint;
+function fernwaermeSplit(factorKgPerKwh: number) {
+  const kg = Math.round(FW_HEAT_KWH * factorKgPerKwh);
+  const cost = Math.round((kg / 1000) * FW_CO2_PRICE * 1.19 * 100) / 100;
+  const r = calculateLandlordTenantCO2({ co2CostTotal: cost, co2EmissionsKg: kg, livingArea: FW_AREA_M2, billingMonths: 12, statutoryExemption: 'none' });
+  const pick = (id: string) => Number(r.secondary?.find((s) => s.id === id)?.value ?? NaN);
+  const landlord = Number(r.primary.value);
+  return { factor: factorKgPerKwh, kg, perSqm: kg / FW_AREA_M2, cost, step: pick('stepClassification'), pct: pick('landlordPct'), landlord, tenant: cost - landlord };
+}
+const FW_ROWS = [0.03, 0.08, 0.15, 0.2, 0.3, 0.447].map(fernwaermeSplit);
+const FW_EX = FW_ROWS[2];
+const FW_CARNOT = fernwaermeSplit(0.328);
+const FW_KOSTAUFG = fernwaermeSplit(0.447);
+const FW_GAS_HEAT_FACTOR = EMISSION_FACTORS.brennstoff_erdgas_ebev.value / 0.9;
 
 export const RATGEBER_ARTICLES: RatgeberArticle[] = [
   WEIHNACHTSGELD_ARTICLE,
@@ -1438,7 +1461,7 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
     keyTakeaways: [
       'Je größer die Fliese und je unebener der Untergrund, desto größer muss die Zahnung gewählt werden: z. B. 6 mm für Standard-Wandfliesen, 8–10 mm für Bodenfliesen und 10–12 mm für Großformate ab 60×60 cm.',
       'Die tatsächliche Kleberbettdicke nach dem Einschieben der Fliese beträgt ca. ein Drittel bis die Hälfte der Zahnhöhe der Kelle (eine 8-mm-Zahnung erzeugt ca. 2,5 bis 3 mm Kleberbett).',
-      'Bei großformatigen Fliesen, auf Fußbodenheizungen und im Außenbereich schreibt der ZDB das Buttering-Floating-Verfahren (kombinierter Kleberauftrag auf Untergrund und Fliesenrückseite) für 100 % Hohlraumfreiheit vor.',
+      'Bei großformatigen Fliesen, auf Fußbodenheizungen und im Außenbereich wird üblicherweise im Buttering-Floating-Verfahren verlegt (Kleber auf Untergrund und Fliesenrückseite), um Hohlräume zu vermeiden. Was im Einzelfall gilt, steht im Datenblatt des Klebers und in der Verlegeanleitung des Fliesenherstellers.',
       'Der Kellen-Anstellwinkel (ideal 45° bis 60°) und ein geradliniger Stegverlauf sind entscheidend, damit Luft beim Andrücken der Fliese ungehindert entweichen kann.',
     ],
     primaryCalculator: {
@@ -1468,7 +1491,7 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
         title: 'Zahnspachtel Größen Tabelle: Empfohlene Zahnung nach Fliesenformat',
         paragraphs: [
           'Beim Verlegen von Fliesen im Dünnbettverfahren ist die Zahnspachtel-Größe (angegeben in Millimetern) das wichtigste Werkzeugmaß. Die Zahnung bestimmt, wie viel Klebermörtel pro Quadratmeter aufgekämmt wird und wie dick das tragende Kleberbett nach dem Einschieben der Fliese ausfällt.',
-          'Die folgende Referenztabelle basiert auf den anerkannten Fachregeln des Zentralverbandes Deutsches Baugewerbe (ZDB) und gilt für Standard-Quadratzahnungen (C-Zahnung nach TKB-Spezifikation) auf planebenem Untergrund:',
+          'Die folgende Tabelle zeigt übliche Richtwerte für Quadratzahnungen auf planebenem Untergrund. Maßgeblich bleiben das Datenblatt des Klebers und die Verlegeanleitung der Fliese:',
         ],
         table: {
           headers: ['Fliesenformat & Kantenlänge', 'Typischer Einsatzbereich', 'Empfohlene Zahnung', 'Kleberbett-Dicke (ca.)', 'Kleberverbrauch (ca.)'],
@@ -1493,7 +1516,7 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
           '2. Profilierung der Fliesenrückseite: Glatte Fliesenrückseiten benötigen weniger Klebervolumen. Stark geriffelte oder profilierte Rückseiten (wie bei vielen Spaltklinkern oder rustikalen Steinzeugfliesen) schlucken Kleber und verlangen eine um 2 mm größere Zahnung.',
           '3. Untergrundebenheit nach DIN 18202: Dünnbettkleber gleicht maximal 3 bis 5 mm Höhendifferenzen aus. Weist der Estrich oder Wandputz stärkere Toleranzen auf, muss vorab mit Nivelliermasse ausgeglichen oder auf Mittelbettmörtel ausgewichen werden.',
           '4. Art des Fliesenklebers: Hochflexible kunststoffvergütete Flexkleber (Klassifizierung C2 TE S1 nach DIN EN 12004) sind für Großformate Standard. Fließbettmörtel hingegen zerfließen unter dem Eigengewicht der Bodenfliese und ermöglichen auch mit runden Zähnen eine hohlraumfreie Bettung.',
-          '5. Beanspruchungsbereich: Im Außenbereich (Frostgefahr durch Wasseransammlungen in Hohlräumen) und bei Fußbodenheizung (Wärmedämmung durch Lufteinschlüsse) ist eine vollflächige 100-Prozent-Benetzung bauphysikalisch zwingend vorgeschrieben.',
+          '5. Beanspruchungsbereich: Im Außenbereich (Frostgefahr durch Wasseransammlungen in Hohlräumen) und bei Fußbodenheizung (Wärmedämmung durch Lufteinschlüsse) ist eine möglichst vollflächige, hohlraumarme Bettung besonders wichtig.',
         ],
         callout: {
           type: 'tip',
@@ -1507,7 +1530,7 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
         paragraphs: [
           'Im modernen Fliesenlegerhandwerk unterscheidet man zwischen drei Verlegearten: Floating (Auftrag nur auf den Untergrund), Buttering (Auftrag nur auf die Fliesenrückseite) und dem kombinierten Buttering-Floating-Verfahren.',
           'Beim Buttering-Floating-Verfahren wird der Fliesenkleber mit der Zahnkelle auf Wand oder Estrich aufgekämmt und zusätzlich mit der glatten Seite der Kelle eine dünne Kontaktschicht (ca. 1 mm) vollflächig auf den Fliesenrücken aufgezogen.',
-          'Nach den Richtlinien des Zentralverbandes Deutsches Baugewerbe (ZDB) ist das Buttering-Floating-Verfahren zwingend vorgeschrieben für: Fliesen ab 30 × 60 cm, alle Fliesen über einer Fußbodenheizung, bodengleiche Duschen und Wellnessbereiche sowie alle Außenbeläge auf Balkonen und Terrassen.',
+          'Üblich ist das Buttering-Floating-Verfahren vor allem bei großen Formaten, über einer Fußbodenheizung, in bodengleichen Duschen und Wellnessbereichen sowie bei Außenbelägen auf Balkonen und Terrassen. Verbindlich sind die Angaben im Datenblatt des Klebers und in der Verlegeanleitung des Fliesenherstellers.',
         ],
         callout: {
           type: 'warning',
@@ -1519,9 +1542,9 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
         id: 'anwendungstipps-zahnpraxis',
         title: 'Praxistipps: Kellenführung, Benetzungsprüfung & typische Verlegefehler',
         paragraphs: [
-          'Für ein gleichmäßiges Ergebnis kommt es auf die richtige Haltung an: Halten Sie die Zahnkelle stets in einem konstanten Winkel von 45° bis 60° zum Untergrund. Wird die Kelle zu flach geführt (z. B. unter 30°), verringert sich die Steghöhe drastisch und es gelangt bis zu 40 Prozent zu wenig Kleber unter die Fliese.',
+          'Für ein gleichmäßiges Ergebnis kommt es auf die richtige Haltung an: Halten Sie die Zahnkelle stets in einem konstanten Winkel von 45° bis 60° zum Untergrund. Wird die Kelle zu flach geführt, werden die Kleberstege niedriger, und unter der Fliese kommt spürbar weniger Kleber an.',
           'Kämmen Sie das Kleberbett immer geradlinig und parallel zur kurzen Kante der Fliese auf. Vermeiden Sie bogenförmiges oder kreuzweises Kämmen, da hierbei Lufteinschlüsse entstehen, die beim Andrücken nicht mehr seitlich entweichen können.',
-          'Benetzungskontrolle: Heben Sie während der Arbeit stichprobenartig eine frisch eingelegte Fliese wieder an. Nach ZDB-Kriterien müssen im Innenbereich mindestens 80 Prozent der Fliesenrückseite gleichmäßig mit Kleber benetzt sein – im Nassbereich und auf Fußbodenheizungen mindestens 95 bis 100 Prozent.',
+          'Benetzungskontrolle: Heben Sie während der Arbeit stichprobenartig eine frisch eingelegte Fliese wieder an. Die Rückseite sollte weitgehend mit Kleber benetzt sein, im Nassbereich, im Außenbereich und auf Fußbodenheizungen möglichst vollflächig. Welche Benetzung gefordert ist, steht in den Angaben des Kleberherstellers.',
           'Um vorab den genauen Materialbedarf an Fliesenkleber in Kilogramm und 25-kg-Säcken für Ihre Raumfläche zu kalkulieren, nutzen Sie unseren präzisen [Fliesenkleber-Rechner](/rechner/fliesenkleber-rechner/).',
         ],
       },
@@ -1533,7 +1556,7 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
       steps: [
         {
           label: 'Schritt 1: Format und Randbedingungen analysieren',
-          calculation: 'Fliesenformat 60 × 60 cm gilt als Großformat; Heizestrich verlangt zwingend 100 % hohlraumfreie Bettung zur optimalen Wärmeübertragung.',
+          calculation: 'Fliesenformat 60 × 60 cm gilt als Großformat; Auf Heizestrich ist eine möglichst hohlraumfreie Bettung wichtig, damit die Wärme gut übertragen wird.',
         },
         {
           label: 'Schritt 2: Zahnspachtel nach Tabelle auswählen',
@@ -4891,13 +4914,13 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
     slug: 'fernwaerme-co2-faktor-netzunterschiede',
     title: 'Fernwärme und CO₂: Warum es keinen einzigen Faktor für jedes Wärmenetz gibt',
     metaTitle: 'Fernwärme & CO₂: Warum Netzunterschiede entscheidend sind',
-    metaDescription: 'Warum gibt es keinen pauschalen Fernwärme-CO₂-Faktor? FW 609, KWK-Stromgutschrift, Biomasse vs. Erdgas und was für die Heizkostenabrechnung gilt.',
+    metaDescription: 'Warum gibt es keinen pauschalen Fernwärme-CO₂-Faktor? AGFW FW 309-6, KWK-Aufteilung, Biomasse vs. Erdgas und was für die Heizkostenabrechnung gilt.',
     h1: 'Fernwärme und CO₂: Warum es keinen einheitlichen Emissionsfaktor gibt',
     category: 'haushalt-energie',
     categoryName: 'Haushalt & Energie',
     publishedAt: '2026-10-29',
-    updatedAt: '2026-10-29',
-    readingTimeMin: 7,
+    updatedAt: '2026-11-28',
+    readingTimeMin: 9,
     author: {
       name: AUTHOR_DISPLAY_NAME,
       role: 'Redaktion RechenHafen',
@@ -4906,9 +4929,9 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
       'Im Gegensatz zu Erdgas oder Heizöl existiert für Fernwärme kein allgemeingültiger bundesweiter CO₂-Emissionsfaktor. Jedes Wärmenetz besitzt seinen eigenen, individuellen Emissionswert, der von den eingesetzten Brennstoffen und der Erzeugungstechnologie abhängt.',
     keyTakeaways: [
       'Individuelle Netzfaktoren: Jedes der über 3.000 Wärmenetze in Deutschland hat einen eigenen Primärenergie- und CO₂-Faktor.',
-      'AGFW-Arbeitsblatt FW 609: Die Berechnung der spezifischen CO₂-Emissionsfaktoren erfolgt verbindlich nach dem AGFW-Regelwerk FW 609.',
-      'Stromgutschriftmethode: Bei Kraft-Wärme-Kopplung (KWK) wird der gleichzeitig erzeugte Strom gegengerechnet, was die rechnerischen Wärmezahlen senkt.',
-      'Bandbreite der Emissionen: Die Spanne reicht von nahezu 0 g CO₂/kWh (reine Tiefengeothermie oder Restholz-Biomasse) bis über 250 g CO₂/kWh (fossile Kohle- und Gaskraftwerke ohne KWK).',
+      'AGFW-Arbeitsblatt FW 309 Teil 6: Versorger lassen ihre CO₂-Emissionsfaktoren in der Regel nach diesem Arbeitsblatt (Carnot- oder Arbeitswertmethode) bescheinigen; für die CO₂-Kostenaufteilung gilt eine eigene gesetzliche Zuordnungsregel.',
+      'KWK-Aufteilung: Bei Kraft-Wärme-Kopplung hängt der Wärmewert davon ab, wie die Emissionen auf Strom und Wärme verteilt werden – verschiedene Methoden liefern für dasselbe Netz unterschiedliche Zahlen.',
+      'Bandbreite der Emissionen: Die Spanne reicht von nahezu 0 g CO₂/kWh (reine Tiefengeothermie oder Restholz-Biomasse) bis über 400 g CO₂/kWh – ein veröffentlichtes Testat (eins energie, Chemnitz, Bilanzjahr 2023) weist für die CO₂-Kostenaufteilung 0,447 kg CO₂/kWh aus.',
       'Relevanz für CO2KostAufG: Für die Aufteilung zwischen Vermieter und Mieter muss der Netzbetreiber den netzspezifischen Faktor in der Wärmerechnung bescheinigen.',
     ],
     primaryCalculator: {
@@ -4950,19 +4973,54 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
       },
       {
         id: 'die-zertifizierung-nach-fw-609',
-        title: 'Das Berechnungsverfahren nach AGFW-Arbeitsblatt FW 609',
+        title: 'Das Berechnungsverfahren nach AGFW-Arbeitsblatt FW 309 Teil 6',
         paragraphs: [
-          'Um Transparenz und Vergleichbarkeit zu sichern, berechnen Fernwärmeversorger ihre Emissionsfaktoren nach dem technischen Arbeitsblatt AGFW FW 609 („Ermittlung von Primärenergiefaktoren und CO₂-Emissionsfaktoren für Wärmenetze“).',
-          'Wird Wärme in hocheffizienter Kraft-Wärme-Kopplung erzeugt, kommt in Deutschland überwiegend die Stromgutschriftmethode zur Anwendung: Der im Prozess miterzeugte KWK-Strom verdrängt Strom im allgemeinen Stromnetz, wofür dem Wärmeprozess eine Emissionsgutschrift zugerechnet wird. Dies führt zu rechnerisch sehr günstigen Werten.',
+          'Um Transparenz und Vergleichbarkeit zu sichern, lassen Fernwärmeversorger ihre CO₂-Emissionsfaktoren meist nach dem AGFW-Arbeitsblatt FW 309 Teil 6 berechnen und bescheinigen („Energetische Bewertung von Fernwärme und Fernkälte“). Es verteilt die Emissionen einer KWK-Anlage nach der Carnot- oder der Arbeitswertmethode auf Strom und Wärme.',
+          'Die Stromgutschriftmethode, bei der der miterzeugte KWK-Strom dem Wärmeprozess als Gutschrift angerechnet wird, gehört dagegen zu FW 309 Teil 1 und dient der Ermittlung des Primärenergiefaktors. Für die CO₂-Kostenaufteilung schreibt § 3 Abs. 4 Nr. 2 CO2KostAufG wiederum eine eigene Zuordnung vor (Anhang 1 Teil 3 der Zuteilungsverordnung 2020). Ein Netz kann deshalb je nach Zweck mehrere, jeweils korrekt ermittelte CO₂-Faktoren haben.',
         ],
       },
       {
         id: 'pflichtangabe-in-der-heizkostenabrechnung',
         title: 'Bedeutung für die Heizkostenabrechnung und das CO2KostAufG',
         paragraphs: [
-          'Seit Inkrafttreten des Kohlendioxidkostenaufteilungsgesetzes (CO2KostAufG) sind Fernwärmelieferanten nach § 3 Abs. 2 verpflichtet, in jeder Abrechnung den spezifischen CO₂-Emissionsfaktor des jeweiligen Netzes und die auf die Wärmelieferung entfallenden CO₂-Kosten verbindlich auszuweisen.',
+          'Seit Inkrafttreten des Kohlendioxidkostenaufteilungsgesetzes (CO2KostAufG) sind Fernwärmelieferanten nach § 3 Abs. 1 und 4 verpflichtet, in jeder Abrechnung den spezifischen CO₂-Emissionsfaktor des jeweiligen Netzes und die auf die Wärmelieferung entfallenden CO₂-Kosten verbindlich auszuweisen.',
           'Vermieter und Hausverwaltungen dürfen keinen fiktiven Bundesdurchschnitt ansetzen, sondern müssen exakt den vom Versorger bescheinigten Wert in die 10-Stufen-Berechnung einfließen lassen.',
         ],
+      },
+      {
+        id: 'netzfaktor-und-stufenmodell-tabelle',
+        title: 'Wie der Netzfaktor die CO₂-Kostenaufteilung im Mietshaus verschiebt',
+        paragraphs: [
+          `Beispielgebäude: ${formatNumber(FW_AREA_M2, 0)} m² Wohnfläche, ${formatNumber(FW_HEAT_KWH, 0)} kWh Fernwärme im Jahr (${formatNumber(FW_HEAT_KWH / FW_AREA_M2, 0)} kWh/m²). Die Tabelle setzt unterschiedliche Netzfaktoren ein und rechnet sie mit dem Stufenmodell unseres CO₂-Kostenaufteilungsrechners durch. Die CO₂-Kosten sind Beispielwerte mit ${formatCurrency(FW_CO2_PRICE)} je Tonne (Mittelwert des gesetzlichen Preiskorridors 2026) zuzüglich 19 % Umsatzsteuer. Für Netzanteile aus Anlagen im EU-Emissionshandel setzt der Versorger stattdessen den durchschnittlichen Versteigerungspreis des Vorjahres an.`,
+          'Schon ein Unterschied von wenigen Hundertstel Kilogramm je Kilowattstunde kann das Gebäude in eine andere Stufe schieben – deshalb lohnt sich der Blick auf die Nachkommastellen der Wärmerechnung.',
+        ],
+        table: {
+          headers: ['Netzfaktor', 'CO₂ pro Jahr', 'je m² Wohnfläche', 'Stufe', 'Vermieteranteil', 'CO₂-Kosten (Beispiel)', 'davon Vermieter'],
+          rows: FW_ROWS.map((r) => [
+            `${formatNumber(r.factor, 3, 2)} kg/kWh${r.factor === 0.447 ? ' (Testat Chemnitz)' : ''}`,
+            `${formatNumber(r.kg, 0)} kg`,
+            `${formatNumber(r.perSqm, 1, 1)} kg`,
+            `${r.step}`,
+            `${formatNumber(r.pct, 0)} %`,
+            formatCurrency(r.cost),
+            formatCurrency(r.landlord),
+          ]),
+        },
+      },
+      {
+        id: 'fernwaerme-abrechnung-schritt-fuer-schritt-pruefen',
+        title: 'Schritt für Schritt: Den CO₂-Anteil Ihrer Fernwärmeabrechnung nachrechnen',
+        paragraphs: [
+          `Schritt 1: Lesen Sie den Netzfaktor auf der Wärmerechnung ab. Maßgeblich ist der nach CO2KostAufG ausgewiesene Wert, nicht die Angabe aus Preisblatt oder Werbung. Im Beispiel: ${formatNumber(FW_EX.factor, 2)} kg CO₂/kWh.`,
+          `Schritt 2: Multiplizieren Sie die gelieferte Wärme mit dem Faktor: ${formatNumber(FW_HEAT_KWH, 0)} kWh × ${formatNumber(FW_EX.factor, 2)} = ${formatNumber(FW_EX.kg, 0)} kg CO₂. Dieser Wert sollte mit der auf der Rechnung genannten Emissionsmenge übereinstimmen.`,
+          `Schritt 3: Teilen Sie die Emissionen durch die Wohnfläche des Gebäudes: ${formatNumber(FW_EX.kg, 0)} kg ÷ ${formatNumber(FW_AREA_M2, 0)} m² = ${formatNumber(FW_EX.perSqm, 1)} kg CO₂/m². Das ergibt Stufe ${FW_EX.step} mit ${formatNumber(FW_EX.pct, 0)} % Vermieteranteil.`,
+          `Schritt 4: Wenden Sie den Anteil auf die ausgewiesenen CO₂-Kosten an: ${formatNumber(FW_EX.pct, 0)} % von ${formatCurrency(FW_EX.cost)} = ${formatCurrency(FW_EX.landlord)} für den Vermieter; ${formatCurrency(FW_EX.tenant)} entfallen auf die Mieter.`,
+        ],
+        callout: {
+          type: 'info',
+          title: 'Vergleich mit einer eigenen Gastherme',
+          text: `Erdgas verursacht nach dem Standardwert der EBeV 2030 ${formatNumber(EMISSION_FACTORS.brennstoff_erdgas_ebev.value, 4)} kg CO₂ je kWh Brennstoff (Brennwert). Bei einem angenommenen Jahresnutzungsgrad von 90 % sind das rund ${formatNumber(FW_GAS_HEAT_FACTOR, 3)} kg CO₂ je kWh Wärme. Liegt der Rechnungsfaktor Ihres Netzes darunter, verursacht die Fernwärme weniger direkte CO₂-Emissionen als eine solche Therme – beide Werte ohne Vorkette.`,
+        },
       },
     ],
     workedExample: {
@@ -4981,7 +5039,7 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
           note: 'Relevanter CO₂-Kostenanteil (bei 60 €/t netto 108,00 €).',
         },
         {
-          label: '3. Rechnerischer Netzdifferenz',
+          label: '3. Rechnerische Netzdifferenz',
           calculation: '1.800 kg − 350 kg = 1.450 kg CO₂ Unterschied pro Jahr',
           note: 'Entspricht einer Differenz von über 400 % bei identischem Raumwärmeverbrauch.',
         },
@@ -5001,23 +5059,41 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
     faqs: [
       {
         question: 'Wo finde ich den CO₂-Emissionsfaktor meines Fernwärmenetzes?',
-        answer: 'Ihr Fernwärmeversorger weist den Wert auf der Jahresabrechnung aus und veröffentlicht das FW-609-Zertifikat in der Regel auf seiner Website.',
+        answer: 'Ihr Fernwärmeversorger weist den Wert auf der Jahresabrechnung aus und veröffentlicht die Bescheinigung nach AGFW FW 309-6 in der Regel auf seiner Website.',
       },
       {
         question: 'Müssen Fernwärmekunden eine CO₂-Abgabe zahlen?',
         answer: 'Unterliegt die Erzeugungsanlage dem BEHG oder dem EU-Emissionshandel (EU-ETS), werden die Zertifikatskosten in den Wärmepreis einkalkuliert und in der Abrechnung ausgewiesen.',
       },
+      {
+        question: 'Gilt die CO₂-Kostenaufteilung auch, wenn das Fernwärmenetz am EU-Emissionshandel hängt?',
+        answer: 'Ja. Nach § 2 Abs. 4 Satz 1 CO2KostAufG gilt das Gesetz ausdrücklich auch für Wärme aus Anlagen im EU-Emissionshandel. Ausgenommen sind nach Satz 2 Wärmelieferungen an Gebäude, die erstmals nach dem 1. Januar 2023 einen Wärmeanschluss erhalten haben. Für den Anteil dieser Anlagen nutzt der Versorger die nach dem TEHG berichteten Emissionen und als CO₂-Preis den Durchschnittspreis der Versteigerungen des Vorjahres (§ 3 Abs. 4 Nr. 4).',
+      },
+      {
+        question: 'Warum nennt die Bescheinigung meines Versorgers zwei verschiedene CO₂-Faktoren?',
+        answer: `Weil sie für unterschiedliche Zwecke nach unterschiedlichen Methoden ermittelt werden. Ein Beispiel ist das veröffentlichte Testat der eins energie in sachsen (Chemnitz, Bilanzdaten 2023): 0,328 t CO₂/MWh nach FW 309-6 (Carnot-Methode, für das Preisblatt) und 0,447 kg CO₂/kWh für die CO₂-Kostenaufteilung. Im Beispielgebäude mit ${formatNumber(FW_HEAT_KWH, 0)} kWh und ${formatNumber(FW_AREA_M2, 0)} m² ergäbe der erste Wert ${formatNumber(FW_CARNOT.perSqm, 1)} kg/m² (Stufe ${FW_CARNOT.step}, ${formatNumber(FW_CARNOT.pct, 0)} % Vermieteranteil), der zweite ${formatNumber(FW_KOSTAUFG.perSqm, 1)} kg/m² (Stufe ${FW_KOSTAUFG.step}, ${formatNumber(FW_KOSTAUFG.pct, 0)} %). Für die Aufteilung zählt nur der CO2KostAufG-Wert.`,
+      },
     ],
     officialSources: [
       {
-        title: 'AGFW e. V. – Regelwerk Arbeitsblatt FW 609',
-        citation: 'Ermittlung von Primärenergiefaktoren und CO₂-Emissionsfaktoren für Wärmenetze',
+        title: 'AGFW e. V. – Arbeitsblatt FW 309 Teil 6',
+        citation: 'Energetische Bewertung von Fernwärme und Fernkälte – Emissionsfaktoren nach Arbeitswert- und Carnot-Methode',
         url: 'https://www.agfw.de',
       },
       {
-        title: 'Kohlendioxidkostenaufteilungsgesetz (CO2KostAufG) – § 3 Abs. 2',
-        citation: 'Pflichten der Brennstoff- und Wärmelieferanten zur gesonderten Ausweisung von Emissionsfaktor und CO₂-Kosten',
+        title: 'Kohlendioxidkostenaufteilungsgesetz (CO2KostAufG) – § 3 Abs. 1 und 4',
+        citation: 'Pflichten der Brennstoff- und Wärmelieferanten zur gesonderten Ausweisung von Emissionsfaktor und CO₂-Kosten; KWK-Zuordnung, Netzfaktor und EU-ETS-Anlagen',
         url: 'https://www.gesetze-im-internet.de/co2kostaufg/__3.html',
+      },
+      {
+        title: 'Kohlendioxidkostenaufteilungsgesetz (CO2KostAufG) – § 2 Abs. 4',
+        citation: 'Anwendung auf Wärmelieferungen aus Anlagen im EU-Emissionshandel; Ausnahme für Anschlüsse nach dem 1. Januar 2023',
+        url: 'https://www.gesetze-im-internet.de/co2kostaufg/__2.html',
+      },
+      {
+        title: 'eins energie in sachsen – Bescheinigung über die Emissionsfaktoren der Fernwärme (Beispiel)',
+        citation: 'Fernwärmenetz Chemnitz, Bilanzdaten 2023: FW 309-6 (Carnot) 0,328 t/MWh; CO2KostAufG 0,447 kg/kWh',
+        url: 'https://www.eins.de/_Resources/Persistent/4/e/1/5/4e15ece5e76981784a312be3b1db1330f961cd17/2024-03_Bescheinigung_FW309-6_CO2KostAufG.pdf',
       },
     ],
     relatedArticleSlugs: ['co2-kosten-vermieter-mieter-2026', 'waermepumpe-vs-gasheizung-co2-vergleich', 'co2-preis-2026-brennstoffe'],

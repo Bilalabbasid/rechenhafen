@@ -205,9 +205,9 @@ export const EXTRA_FINANZEN_KREDIT: CalculatorDefinition[] = [
     formulaExplanation: 'Klassische Zinseszinsformel bei jährlicher Zinsgutschrift.',
     workedExample: {
       title: 'Beispiel: 15.000 € zu 3,2 % über 3 Jahre',
-      description: 'Endkapital: 16.486,81 €. Reiner Zinsgewinn: 1.486,81 €.',
+      description: 'Endkapital: 16.486,57 €. Reiner Zinsgewinn: 1.486,57 €.',
       inputs: { principal: 15000, interestRate: 3.2, years: 3 },
-      resultSummary: '1.486,81 € Zinsgewinn',
+      resultSummary: '1.486,57 € Zinsgewinn',
     },
     content: {
       intro: 'Festgeld garantiert einen festen Zinssatz über eine fest vereinbarte Laufzeit (z. B. 6, 12, 24 oder 36 Monate) ohne Zinsänderungsrisiko.',

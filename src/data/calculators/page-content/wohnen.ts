@@ -46,11 +46,35 @@ function quadratmeterpreis(): PageContentOverlay {
   const withoutParking = ppm(price - parking, areaWoflv);
   const warm = 1180;
 
+  // Drei Kaufangebote (Beispielwerte) vor und nach Abzug mitverkaufter Extras
+  const offers: Array<[string, number, number, string, number]> = [
+    ['A', 289000, 64, 'Einbauküche', 8000],
+    ['B', 342000, 78, 'Tiefgaragenstellplatz', 15000],
+    ['C', 312000, 71.5, 'keine', 0],
+  ];
+  const offerRows = offers
+    .map(([name, p, a, extra, value]) => `| ${name} | ${formatNumber(p, 0)} € | ${formatNumber(a, 1)} m² | ${extra}${value ? ` (${formatNumber(value, 0)} €)` : ''} | ${eur(ppm(p, a))} | ${eur(ppm(p - value, a))} |`)
+    .join('\n');
+  const cleaned = offers.map(([name, p, a, , value]) => ({ name, raw: ppm(p, a), net: ppm(p - value, a) }));
+  const cheapestRaw = [...cleaned].sort((x, y) => x.raw - y.raw)[0];
+  const cheapestNet = [...cleaned].sort((x, y) => x.net - y.net)[0];
+  if (cheapestRaw.name === cheapestNet.name) throw new Error('page-content/wohnen: Angebotsbeispiel zeigt keinen Rangwechsel');
+
+  // Mietvertrag nennt mehr Fläche, als die Wohnung tatsächlich hat
+  const leaseRent = 900;
+  const leaseArea = 75;
+  const realArea = 66;
+  const areaGapPct = ((leaseArea - realArea) / leaseArea) * 100;
+
   return {
     sections: [
       {
         title: 'Wie die Flächenangabe den Quadratmeterpreis verschiebt',
         content: `Der Quadratmeterpreis ist nur so genau wie die Fläche, durch die Sie teilen. Ein Balkon zählt nach der Wohnflächenverordnung in der Regel zu einem Viertel, höchstens zur Hälfte. Manche Exposés rechnen ihn voll ein und machen die Wohnung damit auf dem Papier größer. Beispiel: ${formatNumber(price, 0)} € Kaufpreis oder ${formatNumber(rent, 0)} € Kaltmiete, ${balcony} m² Balkon.\n\n| Flächenangabe | Fläche | Kaufpreis je m² | Kaltmiete je m² |\n| --- | --- | --- | --- |\n${rows}\n\nMit voll gezähltem Balkon wirkt dieselbe Wohnung um ${eur(gap)} je m² günstiger. Bitten Sie deshalb um die Wohnflächenberechnung und vergleichen Sie Angebote nur auf derselben Flächenbasis. Die anrechenbare Fläche ermitteln Sie mit dem [Wohnflächenrechner](/rechner/wohnflaeche-din-rechner/).`,
+      },
+      {
+        title: 'Schritt für Schritt: drei Kaufangebote fair vergleichen',
+        content: `Angenommen, Sie haben drei Wohnungen in die engere Wahl genommen (Beispielwerte). So gehen Sie vor:\n\n1. **Fläche prüfen:** Lassen Sie sich für jedes Angebot die Wohnflächenberechnung geben und nehmen Sie überall dieselbe Berechnungsart.\n2. **Mitverkauftes abziehen:** Ziehen Sie Küche, Stellplatz oder Möbel mit dem im Kaufvertrag genannten Wert vom Kaufpreis ab.\n3. **Teilen:** Erst den bereinigten Kaufpreis durch die Wohnfläche teilen.\n4. **Einordnen:** Den Ergebnis-Wert mit dem Immobilienmarktbericht des örtlichen Gutachterausschusses vergleichen, der aus tatsächlich beurkundeten Kaufverträgen Vergleichswerte für ähnliche Lagen und Baujahre veröffentlicht.\n\n| Angebot | Kaufpreis | Wohnfläche | enthaltenes Extra | je m² laut Exposé | je m² bereinigt |\n| --- | --- | --- | --- | --- | --- |\n${offerRows}\n\nNach dem Exposé wirkt Angebot ${cheapestRaw.name} mit ${eur(cheapestRaw.raw)} je m² am günstigsten, bereinigt liegt Angebot ${cheapestNet.name} mit ${eur(cheapestNet.net)} je m² vorn. Die Rangfolge kippt also, sobald Sie die Extras herausrechnen. Ob Ihnen Küche oder Stellplatz den genannten Betrag wert sind, entscheiden Sie danach getrennt.`,
       },
     ],
     faqs: [
@@ -61,6 +85,10 @@ function quadratmeterpreis(): PageContentOverlay {
       {
         question: 'Muss ich Stellplatz oder Einbauküche vor der Berechnung abziehen?',
         answer: `Ja, wenn sie im Kaufpreis stecken, sonst ist der Quadratmeterpreis zu hoch. Enthält ein Kaufpreis von ${formatNumber(price, 0)} € einen Tiefgaragenstellplatz für ${formatNumber(parking, 0)} €, liegt die Wohnung bei ${eur(withoutParking)} statt ${eur(withParking)} je m². Kellerräume zählen nicht zur Wohnfläche und gehören deshalb nicht in die Fläche, durch die Sie teilen.`,
+      },
+      {
+        question: 'Meine Mietwohnung ist kleiner als im Mietvertrag angegeben. Was bedeutet das?',
+        answer: `Messen Sie nach und rechnen Sie den Quadratmeterpreis mit der echten Fläche. Beispiel: ${formatNumber(leaseRent, 0)} € Kaltmiete, laut Vertrag ${formatNumber(leaseArea, 0)} m², tatsächlich ${formatNumber(realArea, 0)} m². Statt ${eur(ppm(leaseRent, leaseArea))} zahlen Sie real ${eur(ppm(leaseRent, realArea))} je m², die Fläche liegt ${formatNumber(areaGapPct, 0)} % unter der Vertragsangabe. Nach der Rechtsprechung des Bundesgerichtshofs (Urteil vom 24. März 2004, VIII ZR 295/03) ist eine Abweichung von mehr als 10 % ein Mangel im Sinne von § 536 BGB, der zur Mietminderung berechtigt. Bei geringeren Abweichungen hilft der echte Quadratmeterpreis vor allem beim Abgleich mit dem Mietspiegel.`,
       },
     ],
     workedExamples: [

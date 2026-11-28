@@ -81,6 +81,20 @@ const COFFEE_TABLE = table(
 const COFFEE_1L = ['mild', 'standard', 'strong'].map((s) => g0(num(coffee(4, '250', s), 'coffeeG')));
 const COFFEE_12 = coffee(12, '125', 'standard');
 const COFFEE_MUG = coffee(1, '250', 'standard');
+// Beliebige Wassermengen: dieselbe Formel des Rechners mit einer "Tasse" der gewünschten Größe
+const coffeeMl = (ml: number, strength: string) => coffee(1, String(ml), strength);
+const COFFEE_ML_TABLE = table(
+  ['Wasser', 'Mild (55 g/l)', 'Ausgewogen (60 g/l)', 'Kräftig (65 g/l)', 'Lote bei 60 g/l'],
+  [200, 300, 350, 400, 500, 750].map((ml) => [
+    `${n(ml, 0)} ml`,
+    g1(num(coffeeMl(ml, 'mild'), 'coffeeG')),
+    g1(num(coffeeMl(ml, 'standard'), 'coffeeG')),
+    g1(num(coffeeMl(ml, 'strong'), 'coffeeG')),
+    n(num(coffeeMl(ml, 'standard'), 'coffeeSpoons'), 1),
+  ]),
+);
+const COFFEE_350 = coffeeMl(350, 'standard');
+const COFFEE_30 = coffeeMl(30, 'standard');
 
 // ---------------------------------------------------------------------------
 // Backofen Umluft / Ober-Unterhitze
@@ -364,6 +378,17 @@ const YEAST_TABLE = table(
 const YEAST_15 = yeast(15, 'freshG');
 const YEAST_FOR_500 = yeast(500 / (1000 / 42), 'freshG');
 const YEAST_FOR_1500 = yeast(1.5, 'cube');
+const YEAST_G_TABLE = table(
+  ['Frische Hefe', 'Trockenhefe', 'Päckchen à 7 g', 'Reicht nach Faustregel für'],
+  [5, 20, 25, 30, 40, 50, 60, 100].map((g) => {
+    const r = yeast(g, 'freshG');
+    return [`${g} g`, `${n(num(r, 'dryBags') * 7, 1)} g`, n(num(r, 'dryBags'), 1), txt(r, 'flour').replace('ca. ', '')];
+  }),
+);
+const YEAST_40 = yeast(40, 'freshG');
+const YEAST_40_DRY = num(YEAST_40, 'dryBags') * 7;
+const YEAST_2BAGS = yeast(2, 'dryBags');
+const YEAST_DRY_10 = yeast(10, 'dryG');
 
 // ---------------------------------------------------------------------------
 // Backform
@@ -550,6 +575,24 @@ const SPOON_TABLE = table(
 );
 const SPOON_BUTTER_EL = num(spoon('butter', 'elLevel'), 'perSpoon');
 const SPOON_BUTTER_ELH = num(spoon('butter', 'elHeaped'), 'perSpoon');
+// Gramm in Milliliter für trockene Zutaten (Dichten des Rechners, typische Werte)
+const gToMl = (amountGrams: number, densityIngredient: string) => run('essloeffel-teeloeffel-gramm-rechner', { mode: 'gramsToMl', amountGrams, densityIngredient });
+const ML_DRY: Array<[string, string]> = [
+  ['flour', 'Weizenmehl'],
+  ['sugar', 'Zucker'],
+  ['icingSugar', 'Puderzucker'],
+  ['rice', 'Reis (ungekocht)'],
+  ['oats', 'Haferflocken'],
+];
+const ML_GRAMS = [150, 200, 250, 350, 500];
+const ML_DRY_TABLE = table(
+  ['Zutat (Dichte)', ...ML_GRAMS.map((g) => `${g} g`)],
+  ML_DRY.map(([k, name]) => [`${name} (${n(num(gToMl(100, k), 'densityUsed'), 2)} g/ml)`, ...ML_GRAMS.map((g) => `${n(num(gToMl(g, k), 'volumeMl'), 0)} ml`)]),
+);
+const ML_FLOUR_350 = gToMl(350, 'flour');
+const ML_SUGAR_200 = gToMl(200, 'sugar');
+// Grieß hat im Rechner keine Dichte: reine Rechnung ml = 200 g ÷ (Gramm je 100 ml) × 100
+const SEMOLINA_EXAMPLES = [60, 65, 70, 75].map((g100) => `${g100} g je 100 ml → ${n((200 / g100) * 100, 0)} ml`);
 
 export const KOCHEN_PAGE_CONTENT: PageContentMap = {
   'eiweiss-eigelb-ersatz-rechner': {
@@ -589,6 +632,10 @@ export const KOCHEN_PAGE_CONTENT: PageContentMap = {
         title: 'Warum am Ende weniger Kaffee in der Kanne ist',
         content: '- **Das Kaffeemehl hält Wasser fest:** Ein Teil des eingefüllten Wassers bleibt im nassen Kaffeesatz. Wer genau 4 volle Tassen haben will, füllt etwas mehr Wasser ein und rechnet die Kaffeemenge für diese größere Wassermenge.\n- **Mahlgrad passt zur Methode:** Für Filterkaffee mittel, für die French Press grob. Zu fein gemahlen läuft die Maschine langsam durch und der Kaffee wird bitter.\n- **Erst das Verhältnis, dann die Bohne:** Schmeckt der Kaffee dünn, erhöhen Sie zuerst die Menge (Stufe „Kräftig“), bevor Sie die Sorte wechseln.',
       },
+      {
+        title: 'Wie viel Kaffeepulver auf 350 ml Wasser und andere Mengen?',
+        content: `Auf 350 ml Wasser kommen ${txt(COFFEE_350, 'coffeeG')} Kaffeepulver, wenn Sie mit dem ausgewogenen Verhältnis von 60 g je Liter rechnen; das sind ${txt(COFFEE_350, 'coffeeSpoons')}. Nicht jede Menge passt in Tassen zu 125, 150 oder 250 ml, etwa bei einer French Press, einem Handfilter oder einer Thermoskanne. Die Tabelle wendet dieselbe Formel wie der Rechner direkt auf die Wassermenge an:\n\n${COFFEE_ML_TABLE}\n\nRechnen Sie mit dem Wasser, das Sie einfüllen, nicht mit dem fertigen Kaffee in der Tasse. Wer beim Handfilter erst den Filter heiß spült, zählt dieses Wasser nicht mit. Für andere Mengen gilt: Milliliter Wasser ÷ 1.000 × 60 ergibt die Gramm für die ausgewogene Stärke, mit 55 oder 65 statt 60 die milde oder kräftige.`,
+      },
     ],
     faqs: [
       {
@@ -602,6 +649,10 @@ export const KOCHEN_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wie viel Kaffee für einen großen Becher?',
         answer: `Für einen Becher mit 250 ml Wasser rechnet der Rechner ${txt(COFFEE_MUG, 'coffeeG')} Kaffeemehl bei 60 g je Liter, also gut zwei gehäufte Lote.`,
+      },
+      {
+        question: '30 ml Kaffee: Wie viel Gramm Kaffeepulver sind das?',
+        answer: `Für 30 ml Wasser ergibt das Filterkaffee-Verhältnis des Rechners nur ${txt(COFFEE_30, 'coffeeG')}. Meist ist mit 30 ml aber ein Espresso gemeint, und dafür gilt dieses Verhältnis nicht: Espresso wird unter Druck mit sehr viel mehr Kaffee je Milliliter gebrüht. Wie viel Pulver hineingehört, gibt das Sieb Ihres Siebträgers vor (Einzel- oder Doppelsieb), die Füllmenge steht in der Anleitung der Maschine. Dieser Rechner ist für Filterkaffee, French Press und Kannenkaffee gedacht.`,
       },
     ],
   },
@@ -920,6 +971,10 @@ export const KOCHEN_PAGE_CONTENT: PageContentMap = {
         title: 'Wann die Mehl-Faustregel nicht passt',
         content: '- **Reiche Teige:** Hefezopf, Stollen oder Brioche mit viel Butter, Zucker und Eiern bremsen die Hefe. Rezepte nehmen dafür oft mehr Hefe, als die Faustregel ergibt.\n- **Lange, kalte Gare:** Reift der Teig über Nacht im Kühlschrank, reicht ein Bruchteil der Hefe. Die Menge steht dann im Rezept, nicht in der Faustregel.\n- **Trockenhefe einrühren:** Die meisten Trockenhefen im Päckchen werden laut Packung direkt mit dem Mehl vermischt. Frische Hefe lösen Sie dagegen in etwas lauwarmer Flüssigkeit auf.\n- **Zu heiße Flüssigkeit:** Hefe ist ein Lebewesen. Flüssigkeit, die sich am Handgelenk heiß anfühlt, schädigt sie; lauwarm genügt.',
       },
+      {
+        title: '40 g frische Hefe in Trockenhefe und weitere Grammangaben',
+        content: `40 g frische Hefe entsprechen ${n(YEAST_40_DRY, 1)} g Trockenhefe, also ${n(num(YEAST_40, 'dryBags'), 1)} Päckchen. Der Rechner teilt frische Hefe durch 3, weil Trockenhefe kein Wasser mehr enthält. Viele Rezepte nennen frische Hefe in Gramm statt in Würfeln; diese Werte ergeben sich daraus:\n\n${YEAST_G_TABLE}\n\nIn der Praxis rundet man auf ganze oder halbe Päckchen. Für 40 g frische Hefe nehmen Sie 2 Päckchen: Das entspricht laut Rechner ${txt(YEAST_2BAGS, 'freshG')} frischer Hefe, nur 2 g mehr als im Rezept, und spart das Abwiegen von Resten. Bei kleinen Mengen wie 5 g frischer Hefe lohnt sich dagegen eine Feinwaage, denn ${n(num(yeast(5, 'freshG'), 'dryBags') * 7, 1)} g Trockenhefe lassen sich mit dem Teelöffel kaum genau abmessen.`,
+      },
     ],
     faqs: [
       {
@@ -933,6 +988,14 @@ export const KOCHEN_PAGE_CONTENT: PageContentMap = {
       {
         question: 'Wie viel Hefe für 1,5 kg Mehl?',
         answer: `${txt(YEAST_FOR_1500, 'cubes')} frische Hefe (${txt(YEAST_FOR_1500, 'freshG')}) oder ${txt(YEAST_FOR_1500, 'dryBags')} Trockenhefe; das reicht laut Faustregel für ${txt(YEAST_FOR_1500, 'flour').replace('ca. ', '')}.`,
+      },
+      {
+        question: '40 g frische Hefe – wie viel Trockenhefe ist das?',
+        answer: `${n(YEAST_40_DRY, 1)} g Trockenhefe, knapp 2 Päckchen à 7 g. Zwei ganze Päckchen sind die einfachste Lösung, der Unterschied von unter einem Gramm Trockenhefe fällt im Teig nicht ins Gewicht. Nach der Faustregel reichen 40 g frische Hefe für ${txt(YEAST_40, 'flour').replace('ca. ', '')}.`,
+      },
+      {
+        question: 'Wie viel frische Hefe ersetzt 10 g Trockenhefe?',
+        answer: `${txt(YEAST_DRY_10, 'freshG')} frische Hefe, das sind ${txt(YEAST_DRY_10, 'cubes')}. Wer umgekehrt Trockenhefe durch frische Hefe ersetzt, löst die frische Hefe in etwas lauwarmer Flüssigkeit aus dem Rezept auf, statt sie trocken unters Mehl zu mischen.`,
       },
     ],
   },
@@ -1104,14 +1167,55 @@ export const KOCHEN_PAGE_CONTENT: PageContentMap = {
   'essloeffel-teeloeffel-gramm-rechner': {
     sections: [
       {
-        title: 'Wie viele Löffel ergeben 100 g?',
-        content: `Die Umkehrung der Löffeltabelle, berechnet mit den Löffelgewichten dieses Rechners:\n\n${SPOON_TABLE}\n\nNützlich ist das, wenn ein Rezept Gramm angibt, Sie aber keine Waage zur Hand haben. Runden Sie auf halbe Löffel und nehmen Sie bei Salz, Backpulver und Kakao lieber etwas weniger. Diese Zutaten bestimmen den Geschmack stark, ein Löffel zu viel lässt sich kaum ausgleichen. Bei Mehl und Zucker in Teigen fallen kleine Abweichungen weniger auf.`,
+        title: 'Gramm ohne Waage: wie viele Löffel, wie viele ml im Messbecher?',
+        content: `**Wie viele Löffel ergeben 100 g?** Die Umkehrung der Löffeltabelle, berechnet mit den Löffelgewichten dieses Rechners:\n\n${SPOON_TABLE}\n\nNützlich ist das, wenn ein Rezept Gramm angibt, Sie aber keine Waage zur Hand haben. Runden Sie auf halbe Löffel und nehmen Sie bei Salz, Backpulver und Kakao lieber etwas weniger. Diese Zutaten bestimmen den Geschmack stark, ein Löffel zu viel lässt sich kaum ausgleichen. Bei Mehl und Zucker in Teigen fallen kleine Abweichungen weniger auf.\n\n**Gramm in ml für Mehl, Zucker und andere trockene Zutaten:** Für größere Mengen ist der Messbecher praktischer. 350 g Mehl sind rund ${n(num(ML_FLOUR_350, 'volumeMl'), 0)} ml, 200 g Zucker rund ${n(num(ML_SUGAR_200, 'volumeMl'), 0)} ml. Die Tabelle rechnet typische Rezeptmengen mit den Dichten dieses Rechners in Milliliter um:\n\n${ML_DRY_TABLE}\n\nDie Dichten sind typische Werte, kein Messwert für Ihre Packung. Was der Messbecher anzeigt, hängt stark davon ab, wie locker die Zutat darin liegt: Gesiebtes oder locker eingelöffeltes Mehl braucht mehr Platz, Mehl, das durch Klopfen oder Rütteln zusammengesackt ist, weniger. Füllen Sie deshalb locker ein, klopfen Sie nicht auf, und lesen Sie auf Augenhöhe ab, nachdem Sie die Oberfläche glatt gestrichen haben. Bei Zucker und Reis ist der Unterschied kleiner, weil die Körner kaum zusammensacken.\n\n**Zutat nicht in der Liste, etwa Grieß?** Messen Sie die Dichte einmal selbst: Messbecher locker bis 100 ml füllen, auf der Waage wiegen. Dann gilt ml = Gramm im Rezept ÷ Gramm je 100 ml × 100.`,
       },
     ],
     faqs: [
       {
         question: 'Wie viele Esslöffel sind 50 g Butter?',
         answer: `Mit weicher Butter rechnet der Rechner mit ${g0(SPOON_BUTTER_EL)} pro gestrichenem und ${g0(SPOON_BUTTER_ELH)} pro gehäuftem Esslöffel. 50 g sind also etwa ${n(50 / SPOON_BUTTER_EL, 1)} gestrichene oder ${n(50 / SPOON_BUTTER_ELH, 1)} gehäufte Esslöffel. Bei kalter Butter aus dem Kühlschrank ist das Abmessen mit dem Löffel ungenau. Schneiden Sie dann lieber ab: Ein Fünftel eines 250-g-Stücks sind 50 g.`,
+      },
+    ],
+    // FAQs und Abschnitte sind auf dieser Seite am Limit des Merge-Tests (6 FAQs, 4 Abschnitte),
+    // die Antworten auf Suchanfragen stehen deshalb als Rechenbeispiele hier.
+    workedExamples: [
+      {
+        title: 'Wie viel ml sind 350 g Mehl?',
+        description: `Etwa ${n(num(ML_FLOUR_350, 'volumeMl'), 0)} ml Weizenmehl. In einem 500-ml-Messbecher ist das ein voller Becher plus gut ${n(num(ML_FLOUR_350, 'volumeMl') - 500, 0)} ml. Wiegt Ihr Mehl locker eingefüllt etwas mehr oder weniger, verschiebt sich der Wert; Mehl mit Klümpchen vorher sieben.`,
+        inputValues: [
+          { label: 'Gewicht', value: '350 g' },
+          { label: 'Zutat', value: `Weizenmehl (${txt(ML_FLOUR_350, 'densityUsed')})` },
+        ],
+        inputs: { mode: 'gramsToMl', amountGrams: 350, densityIngredient: 'flour' },
+        steps: ['ml = g ÷ Dichte', `350 g ÷ ${txt(ML_FLOUR_350, 'densityUsed')} = ${txt(ML_FLOUR_350, 'volumeMl')}`],
+        resultSummary: `ca. ${n(num(ML_FLOUR_350, 'volumeMl'), 0)} ml Mehl im Messbecher`,
+      },
+      {
+        title: 'Wie viel ml sind 200 g Zucker?',
+        description: `Rund ${n(num(ML_SUGAR_200, 'volumeMl'), 0)} ml normaler Kristallzucker. Puderzucker ist viel lockerer: 200 g brauchen laut Rechner ${n(num(gToMl(200, 'icingSugar'), 'volumeMl'), 0)} ml. Brauner Zucker, Rohrzucker oder Hagelzucker sind im Rechner nicht hinterlegt und können abweichen.`,
+        inputValues: [
+          { label: 'Gewicht', value: '200 g' },
+          { label: 'Zutat', value: `Zucker (${txt(ML_SUGAR_200, 'densityUsed')})` },
+        ],
+        inputs: { mode: 'gramsToMl', amountGrams: 200, densityIngredient: 'sugar' },
+        steps: ['ml = g ÷ Dichte', `200 g ÷ ${txt(ML_SUGAR_200, 'densityUsed')} = ${txt(ML_SUGAR_200, 'volumeMl')}`],
+        resultSummary: `ca. ${n(num(ML_SUGAR_200, 'volumeMl'), 0)} ml Zucker im Messbecher`,
+      },
+      {
+        title: 'Dinkelgrieß: 200 g in ml umrechnen, mit selbst gemessener Dichte',
+        description: 'Für Grieß hat der Rechner keine eigene Dichte, deshalb nennen wir keinen festen Wert. Ermitteln Sie ihn einmal selbst; danach gilt Ihr Wert für jede Menge. Die Gramm je 100 ml unten sind nur Rechenbeispiele, keine Messwerte.',
+        inputValues: [
+          { label: 'Gewicht', value: '200 g Dinkelgrieß' },
+          { label: 'Dichte', value: 'selbst gewogen' },
+        ],
+        steps: [
+          'Messbecher locker bis 100 ml mit Dinkelgrieß füllen, nicht aufklopfen, glatt streichen.',
+          'Den Inhalt wiegen: Das Ergebnis sind die Gramm je 100 ml.',
+          'ml = 200 g ÷ Gramm je 100 ml × 100',
+          `Zum Beispiel: ${SEMOLINA_EXAMPLES.join('; ')}`,
+        ],
+        resultSummary: 'ml für 200 g = 20.000 ÷ Ihre Gramm je 100 ml',
       },
     ],
   },

@@ -171,6 +171,22 @@ const GROUT_TABLE = table(
 const KLEBER_BAD_FLOOR = kleber(6, '10');
 const KLEBER_BAD_WALL = kleber(22, '6');
 const KLEBER_BAD_KG = num(KLEBER_BAD_FLOOR, 'adhesiveKg') + num(KLEBER_BAD_WALL, 'adhesiveKg');
+// Zahnung für 30 × 90 (Wand) und 60 × 60 (Boden): Verbrauch laut Rechner, ohne Reserve je m² und mit 10 % für die Beispielfläche
+const kleberPerM2 = (notch: string) => num(kleber(1, notch, { waste: 0 }), 'adhesiveKg');
+const KLEBER_FORMAT_ROWS: Array<[string, number, string]> = [
+  ['30 × 90 cm, Wand, 12 m²', 12, '8'],
+  ['30 × 90 cm, Wand, 12 m²', 12, '10'],
+  ['60 × 60 cm, Boden, 20 m²', 20, '10'],
+  ['60 × 60 cm, Boden, 20 m²', 20, '12'],
+];
+const KLEBER_FORMAT_TABLE = table(
+  ['Fliese und Fläche', 'Zahnung', 'Verbrauch je m²', 'Bedarf mit 10 % Reserve', 'Säcke à 25 kg'],
+  KLEBER_FORMAT_ROWS.map(([label, a, z]) => {
+    const r = kleber(a, z);
+    return [label, `${z} mm`, `${n1(kleberPerM2(z))} kg`, `${n1(num(r, 'adhesiveKg'))} kg`, n0(num(r, 'adhesiveSacks'))];
+  }),
+);
+const KLEBER_3090_DIFF = num(kleber(12, '10'), 'adhesiveKg') - num(kleber(12, '8'), 'adhesiveKg');
 
 // ---------------------------------------------------------------------------
 // Aushub
@@ -590,10 +606,16 @@ export const BAUEN_PAGE_CONTENT: PageContentMap = {
         title: 'Fugenmörtel genauer berechnen',
         content: `Der Rechner setzt pauschal 0,15 kg Fugenmörtel je m² und Millimeter Fugenbreite an. Tatsächlich hängt der Bedarf stark vom Fliesenformat ab, denn kleine Fliesen haben viel mehr Fugenmeter. Die exakte Formel lautet:\n\n**Fugenmörtel (kg/m²) = (Länge + Breite) / (Länge × Breite) × Fugenbreite × Fugentiefe × Dichte**\n\nMit 3 mm Fugenbreite und einer Dichte von 1,7 kg/dm³ als Beispielwert:\n\n${GROUT_TABLE}\n\nBei Mosaik liegt der Bedarf also deutlich über der Pauschale, bei Großformaten deutlich darunter. Die Dichte des Fugenmörtels steht im Datenblatt, häufig mit einem eigenen Verbrauchsrechner des Herstellers.`,
       },
+      {
+        title: 'Welche Zahnkelle für 30 × 90 an der Wand und 60 × 60 am Boden?',
+        content: `Der Rechner ordnet die 8-mm-Zahnung Fliesen bis 30 × 60 cm zu und die 10-mm-Zahnung Großformaten bis 60 × 60 cm. Eine 30 × 90-Fliese ist mit 90 cm Kantenlänge also schon länger als das, wofür die 8-mm-Stufe gedacht ist. Was die Wahl für die Menge bedeutet:\n\n${KLEBER_FORMAT_TABLE}\n\nÜbliche Praxis bei solchen Formaten, keine Norm:\n\n- **Buttering-Floating:** Bei Fliesen ab etwa 60 cm Kantenlänge wird meist zusätzlich eine dünne Kleberschicht auf die Fliesenrückseite gezogen. Diesen Kleber enthält der Rechner nicht; planen Sie dafür etwas Reserve ein.\n- **Wand:** Große Wandfliesen dürfen nicht abrutschen. Der Kleber sollte deshalb für die Wand und das Format freigegeben sein, erkennbar am Kürzel T (reduziertes Abrutschen) in der Klassifizierung nach DIN EN 12004.\n- **Fliesenstärke:** Ob die Fliese 7 oder 10 mm dick ist, ändert an der Zahnung wenig. Entscheidend sind Format, Ebenheit von Wand oder Estrich und die Rückseite der Fliese.\n- **Probe statt Bauchgefühl:** Eine frisch gesetzte Fliese wieder abnehmen und die Rückseite ansehen. Ist sie nicht weitgehend mit Kleber bedeckt, ist die Zahnung zu klein oder der Untergrund zu uneben.\n\nVerbindlich sind das technische Datenblatt des Klebers und die Verlegeempfehlung des Fliesenherstellers. Viele Hersteller nennen dort für jedes Format die Zahnung und den Verbrauch je m².`,
+      },
     ],
     faqs: [
       { question: 'Reicht ein 25-kg-Sack Fliesenkleber für ein kleines Bad?', answer: `Meist nicht. Schon 6 m² Bodenfläche mit 10-mm-Zahnung brauchen laut Rechner ${n1(num(KLEBER_BAD_FLOOR, 'adhesiveKg'))} kg; kommen 22 m² Wandfliesen mit 6-mm-Zahnung dazu (${n1(num(KLEBER_BAD_WALL, 'adhesiveKg'))} kg), sind es insgesamt ${n0(Math.ceil(KLEBER_BAD_KG / 25))} Säcke.` },
       { question: 'Warum brauche ich bei Mosaik mehr Fugenmörtel als bei großen Fliesen?', answer: `Weil die Fugenlänge pro Quadratmeter mit kleiner werdender Fliese stark wächst: 10 × 10 cm ergeben 20 m Fuge je m², 60 × 60 cm nur gut 3 m. Bei 3 mm Fugenbreite sind das rechnerisch ${n2(groutExact(0.1, 0.1, 6))} kg/m² gegenüber ${n2(groutExact(0.6, 0.6, 10))} kg/m².` },
+      { question: 'Wie halte ich die Zahnkelle richtig?', answer: 'Üblich ist eine steile Haltung, meist im Bereich von etwa 45 bis 60 Grad zum Untergrund, mit gleichbleibendem Winkel und Druck. Die Zähne sollen den Untergrund berühren, gezogen wird in geraden, parallelen Bahnen. Je flacher die Kelle liegt, desto niedriger werden die Kleberstege, und desto weniger Kleber kommt unter die Fliese. Viele Verleger ziehen zuerst mit der glatten Seite eine dünne Kontaktschicht auf und kämmen danach mit der gezahnten Seite durch. Mehr dazu im Ratgeber [Zahnspachtel-Größen-Tabelle](/ratgeber/zahnspachtel-groessen-tabelle-fliesen/).' },
+      { question: 'Fliesen 30 × 90 an der Wand: Reicht eine 8-mm-Zahnkelle?', answer: `Auf einer sehr ebenen Wand und mit Kleber zusätzlich auf der Fliesenrückseite kann das klappen, eine 10-mm-Zahnung gleicht Unebenheiten aber besser aus. Laut Rechner kostet der Schritt von 8 auf 10 mm bei 12 m² Wand ${n1(KLEBER_3090_DIFF)} kg Kleber mehr. Prüfen Sie mit einer abgenommenen Probefliese, ob die Rückseite gut benetzt ist, und halten Sie sich an das Datenblatt des Klebers und die Verlegeempfehlung des Fliesenherstellers.` },
     ],
   },
 
