@@ -12,10 +12,18 @@ function latestDate(a?: string, b?: string): string | undefined {
   return a > b ? a : b;
 }
 
+// Last real change of a calculator page: content (from Git, see scripts/page-content-dates.ts) or legal review
+function calcLastmod(calc: (typeof ALL_CALCULATORS)[number]): string | undefined {
+  return latestDate(calc.trustMeta?.lastReviewed || calc.timeSensitiveMeta?.lastVerified, calc.contentUpdatedAt);
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://rechenhafen.de';
   // Stable release date of the current platform redesign
   const platformUpdateDate = new Date('2026-09-24T00:00:00.000Z');
+  const newestArticleDate = new Date(
+    getAllArticles().reduce((max, a) => (a.updatedAt > max ? a.updatedAt : max), '2026-09-24'),
+  );
 
   // Statische Kernseiten
   const staticPages: MetadataRoute.Sitemap = [
@@ -29,41 +37,47 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/ratgeber/`,
-      lastModified: platformUpdateDate,
+      lastModified: newestArticleDate,
     },
     {
       url: `${baseUrl}/ueber-uns/`,
-      lastModified: platformUpdateDate,
+      lastModified: new Date('2026-11-17T00:00:00.000Z'),
     },
     {
       url: `${baseUrl}/methodik/`,
-      lastModified: platformUpdateDate,
+      lastModified: new Date('2026-11-28T00:00:00.000Z'),
     },
     {
       url: `${baseUrl}/impressum/`,
-      lastModified: platformUpdateDate,
+      lastModified: new Date('2026-11-05T00:00:00.000Z'),
     },
     {
       url: `${baseUrl}/datenschutz/`,
-      lastModified: platformUpdateDate,
+      lastModified: new Date('2026-11-17T00:00:00.000Z'),
     },
     {
       url: `${baseUrl}/rechner-einbinden/`,
-      lastModified: new Date('2026-11-05T00:00:00.000Z'),
+      lastModified: new Date('2026-11-17T00:00:00.000Z'),
     },
   ];
 
   // 17 Kategorieseiten
-  const categoryPages: MetadataRoute.Sitemap = CATEGORIES.map((cat) => ({
-    url: `${baseUrl}/${cat.slug}/`,
-    lastModified: platformUpdateDate,
-  }));
+  // A category page lists its calculators, so it changes whenever one of them does
+  const categoryPages: MetadataRoute.Sitemap = CATEGORIES.map((cat) => {
+    const newest = ALL_CALCULATORS.filter((c) => c.category === cat.id && isCalculatorIndexable(c.slug))
+      .map((c) => calcLastmod(c))
+      .reduce<string | undefined>((a, b) => latestDate(a, b), undefined);
+    return {
+      url: `${baseUrl}/${cat.slug}/`,
+      lastModified: newest ? new Date(newest) : platformUpdateDate,
+    };
+  });
 
   // Nur indexierbare Rechnerseiten (noindex-Seiten gehören nicht in die Sitemap, siehe indexable-calculators.ts)
   const calculatorPages: MetadataRoute.Sitemap = ALL_CALCULATORS.filter((calc) =>
     isCalculatorIndexable(calc.slug),
   ).map((calc) => {
-    const lastRev = latestDate(calc.trustMeta?.lastReviewed || calc.timeSensitiveMeta?.lastVerified, calc.contentUpdatedAt);
+    const lastRev = calcLastmod(calc);
     return {
       url: `${baseUrl}/rechner/${calc.slug}/`,
       lastModified: lastRev ? new Date(lastRev) : platformUpdateDate,

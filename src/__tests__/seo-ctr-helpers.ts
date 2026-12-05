@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { ALL_CALCULATORS, getCalculatorBySlug } from '@/data/calculators';
 import sitemap from '@/app/sitemap';
+import { PAGE_CONTENT_DATES } from '@/data/seo/page-content-dates';
 import { CalculatorDefinition } from '@/types/calculator';
 
 /**
@@ -98,6 +99,8 @@ export function expectScopedSitemapLastmod(slugs: string[], date = '2026-10-25')
       expect(bumped).toContain(url(s));
     }
   }
-  const allowed = [...ALL_SEO_CTR_SLUGS, ...RANKING_GAP_SLUGS, ...LASTMOD_2026_10_25_DATA_REVIEW_SLUGS].map(url);
+  // Pages whose content really changed that day (per Git, scripts/page-content-dates.ts) may carry the date too
+  const changedThatDay = Object.keys(PAGE_CONTENT_DATES).filter((s) => PAGE_CONTENT_DATES[s] === date);
+  const allowed = [...ALL_SEO_CTR_SLUGS, ...RANKING_GAP_SLUGS, ...LASTMOD_2026_10_25_DATA_REVIEW_SLUGS, ...changedThatDay].map(url);
   for (const u of bumped) expect(allowed).toContain(u);
 }

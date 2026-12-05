@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "audit": "tsx scripts/audit-calculators.ts",
-    "indexnow": "tsx scripts/indexnow.ts"
+    "indexnow": "tsx scripts/indexnow.ts",
+    "content-dates": "tsx scripts/page-content-dates.ts"
   },
   "dependencies": {
     "next": "^15.2.1",
