@@ -23,6 +23,7 @@ import { ShieldCheck, Info, AlertCircle } from 'lucide-react';
 import { brandedTitle, formatMetaTitle } from '@/lib/seo/title';
 import { AUTHOR_DISPLAY_NAME, authorSchema } from '@/config/site-owner';
 import { isCalculatorIndexable } from '@/data/seo/indexable-calculators';
+import { isHiddenFromGoogle } from '@/data/seo/google-noindex-calculators';
 import { isEmbeddable } from '@/data/embed';
 
 interface PageProps {
@@ -60,10 +61,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: {
       canonical: canonicalUrl,
     },
-    // All live calculators are indexable (policy in indexable-calculators.ts); this guard only matters for retired slugs.
-    ...(isCalculatorIndexable(calc.slug)
-      ? {}
-      : { robots: { index: false, follow: true, googleBot: { index: false, follow: true } } }),
+    // All live calculators are indexable (policy in indexable-calculators.ts); the first guard only matters for retired slugs.
+    // Low-demand calculators are hidden from Google only: googlebot gets noindex, the general robots tag (Bing) stays index.
+    ...(!isCalculatorIndexable(calc.slug)
+      ? { robots: { index: false, follow: true, googleBot: { index: false, follow: true } } }
+      : isHiddenFromGoogle(calc.slug)
+        ? { robots: { index: true, follow: true, googleBot: { index: false, follow: true } } }
+        : {}),
     openGraph: {
       title: cleanTitle,
       description: calc.metaDescription,
