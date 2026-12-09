@@ -309,7 +309,7 @@ describe('Audit Improvements: 8 Scoped Calculators', () => {
 
     const expectedTitles: Record<string, string> = {
       'spritkostenrechner': 'Spritkostenrechner: Fahrtkosten mit Maut & Mitfahrern',
-      'brutto-netto-rechner': 'Brutto-Netto-Rechner 2026: Gehalt, Stundenlohn, Werkstudent',
+      'brutto-netto-rechner': 'Brutto-Netto-Rechner 2027: Gehalt, Stundenlohn, Werkstudent',
       'gasverbrauch-kwh-m3-rechner': 'Gasverbrauch berechnen: Zählerstände & m³ in kWh',
       'gaskostenrechner': 'Gaskostenrechner kWh: Gaskosten pro Jahr & Monat berechnen',
       'kies-splitt-rechner': 'Splittrechner: Wie viel Splitt brauche ich?',

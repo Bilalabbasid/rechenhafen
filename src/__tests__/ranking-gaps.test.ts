@@ -62,7 +62,7 @@ describe('Abfindung: duplicate consolidated into /rechner/abfindungsrechner/', (
     expect(text).toContain('Seit 2025');
     expect(text).toContain('Einkommensteuererklärung');
     expect(text).toContain('Solidaritätszuschlag');
-    expect(get('abfindungsrechner').metaTitle).toBe('Abfindungsrechner 2026: Fünftelregelung, Steuer & Netto');
+    expect(get('abfindungsrechner').metaTitle).toBe('Abfindungsrechner 2027: Fünftelregelung, Steuer & Netto');
   });
 });
 

@@ -177,8 +177,8 @@ describe('SEO & 301 Redirects Verification', () => {
 
     // 5. Renten-Brutto-Netto
     const rente = getCalculatorBySlug('renten-brutto-netto-rechner');
-    expect(rente?.metaTitle).toBe('Renten-Brutto-Netto-Rechner 2026: Wie viel Netto-Rente bleibt übrig?');
-    expect(rente?.h1).toBe('Renten-Brutto-Netto-Rechner 2026 – Gesetzliche Altersrente nach Abzügen berechnen');
+    expect(rente?.metaTitle).toBe('Renten-Brutto-Netto-Rechner 2027: Wie viel Netto-Rente bleibt übrig?');
+    expect(rente?.h1).toBe('Renten-Brutto-Netto-Rechner 2027 – Gesetzliche Altersrente nach Abzügen berechnen');
     expect(rente?.workedExample.description).toBeDefined();
     expect(rente?.faqs.length).toBeGreaterThanOrEqual(4);
 

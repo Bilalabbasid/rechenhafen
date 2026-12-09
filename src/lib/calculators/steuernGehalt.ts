@@ -1,6 +1,6 @@
 import { CalculationResult, ResultItem } from '@/types/calculator';
 import { formatNumber, formatCurrency, formatPercent } from '@/lib/formatters';
-import { getTaxConfig, TaxYearConfig } from '@/data/regulated/tax';
+import { getTaxConfig, currentTaxYear, TaxYearConfig } from '@/data/regulated/tax';
 
 /**
  * Pure mathematische Formel für die tarifliche Einkommensteuer nach § 32a Abs. 1 EStG
@@ -48,6 +48,8 @@ export function computeEStSingle(zvE: number, config: TaxYearConfig): number {
 const STKL5_GRENZEN: Record<number, [number, number, number]> = {
   2025: [13785, 34240, 222260],
   2026: [14071, 34939, 222260],
+  // 2027 nach geltendem Recht unverändert (Reformentwurf BT-Drs. 21/8235 noch nicht beschlossen, Stand 9.12.2026)
+  2027: [14071, 34939, 222260],
 };
 
 function up5und6(zx: number, config: TaxYearConfig): number {
@@ -164,7 +166,7 @@ function describeSolZ(est: number, solz: number, isMarried: boolean, config: Tax
 // 1. EINKOMMENSTEUERRECHNER (inkl. Soli-Modus)
 // ==========================================
 export function calculateEinkommensteuer(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
   const isSplitting = inputs.tariffType === 'splitting';
   const stateRate = inputs.churchTaxRate === '8' ? 8 : inputs.churchTaxRate === '9' ? 9 : 0;
@@ -311,7 +313,7 @@ export function calculateEinkommensteuer(inputs: Record<string, any>): Calculati
 // 2. GRENZSTEUERSATZ-RECHNER
 // ==========================================
 export function calculateGrenzsteuersatz(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
   const zvE = Math.max(0, Number(inputs.taxableIncome) || 0);
   const isSplitting = inputs.tariffType === 'splitting';
@@ -370,7 +372,7 @@ export function calculateGrenzsteuersatz(inputs: Record<string, any>): Calculati
 // 3. BRUTTO-NETTO-RECHNER (FLAGSHIP PAYROLL)
 // ==========================================
 export function calculateBruttoNetto(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
 
   const parsedGross = readNumberInput(inputs.grossSalary);
@@ -436,8 +438,9 @@ export function calculateBruttoNetto(inputs: Record<string, any>): CalculationRe
   anAv = avGross * (config.beitragssatzArbeitslosenversicherung / 2);
   agAv = anAv;
 
-  // Krankenversicherung
+  // Krankenversicherung (Pflegeversicherung mit eigener Grenze: 2027 nach geltendem Recht niedriger als die KV-Grenze)
   const kvGross = Math.min(monthlyGross, config.bbgKrankenversicherungMonat);
+  const pvGross = Math.min(monthlyGross, config.bbgPflegeversicherungMonat);
   if (!isPrivateKv) {
     const totalKvRate = config.beitragssatzKrankenversicherungAllgemein + kvZusatz / 100;
     anKv = kvGross * (totalKvRate / 2);
@@ -454,7 +457,7 @@ export function calculateBruttoNetto(inputs: Record<string, any>): CalculationRe
   if (!isPrivateKv) {
     const isSachsen = state === 'sachsen';
     anPvBaseRate = isSachsen ? config.pflegeSachsenAnteilAN : config.beitragssatzPflegeversicherung / 2;
-    agPv = kvGross * (isSachsen ? config.pflegeSachsenAnteilAG : config.beitragssatzPflegeversicherung / 2);
+    agPv = pvGross * (isSachsen ? config.pflegeSachsenAnteilAG : config.beitragssatzPflegeversicherung / 2);
 
     // Kinderlosenzuschlag: 0,6 % allein von AN ab 23 Jahren (§ 55 Abs. 3 SGB XI)
     if (age >= 23 && numChildren === 0) {
@@ -464,9 +467,9 @@ export function calculateBruttoNetto(inputs: Record<string, any>): CalculationRe
       const eligibleKids = Math.min(4, numChildren - 1);
       pvAdjustmentRate = -eligibleKids * config.pflegeAbschlagKind;
     }
-    anPv = kvGross * Math.max(0, anPvBaseRate + pvAdjustmentRate);
+    anPv = pvGross * Math.max(0, anPvBaseRate + pvAdjustmentRate);
   }
-  let anPvBase = kvGross * anPvBaseRate;
+  let anPvBase = pvGross * anPvBaseRate;
 
   // --- BESCHÄFTIGUNGSART: Minijob, Übergangsbereich (Midijob), Werkstudent ---
   const isMinijob = monthlyGross > 0 && monthlyGross <= config.minijobGrenze;
@@ -518,7 +521,7 @@ export function calculateBruttoNetto(inputs: Record<string, any>): CalculationRe
   let pkvZuschuss = 0;
   if (isPrivateKv && !isMinijob && !isWerkstudent && pkvMonthly > 0) {
     const maxKv = config.bbgKrankenversicherungMonat * (config.beitragssatzKrankenversicherungAllgemein + config.zusatzbeitragKrankenversicherungDurchschnitt) / 2;
-    const maxPv = config.bbgKrankenversicherungMonat * (state === 'sachsen' ? config.pflegeSachsenAnteilAG : config.beitragssatzPflegeversicherung / 2);
+    const maxPv = config.bbgPflegeversicherungMonat * (state === 'sachsen' ? config.pflegeSachsenAnteilAG : config.beitragssatzPflegeversicherung / 2);
     pkvZuschuss = Math.min(pkvMonthly / 2, maxKv + maxPv);
     anKv = pkvMonthly - pkvZuschuss;
     agKv = pkvZuschuss;
@@ -545,7 +548,10 @@ export function calculateBruttoNetto(inputs: Record<string, any>): CalculationRe
   if (!isPrivateKv && !isWerkstudent && !isMinijob) {
     const kvSatzAn = kvZusatz / 100 / 2 + 0.07;
     const pvSatzAn = (isSachsen ? config.pflegeSachsenAnteilAN : config.beitragssatzPflegeversicherung / 2) + pvAdjustmentRate;
-    vspKvPv = toCent(Math.min(annualGross, config.bbgKrankenversicherungJahr) * (kvSatzAn + Math.max(0, pvSatzAn)));
+    vspKvPv = toCent(
+      Math.min(annualGross, config.bbgKrankenversicherungJahr) * kvSatzAn +
+        Math.min(annualGross, config.bbgPflegeversicherungJahr) * Math.max(0, pvSatzAn),
+    );
   } else if (isPrivateKv && !isWerkstudent && !isMinijob) {
     // PKV: tatsächlicher Basisbeitrag abzüglich steuerfreiem AG-Zuschuss (PAP: PKPV − PKPVAGZ)
     vspKvPv = toCent(Math.max(0, (pkvMonthly - pkvZuschuss) * 12));
@@ -832,7 +838,7 @@ export function calculateNettoBrutto(inputs: Record<string, any>): CalculationRe
 // 5. SOLIDARITÄTSZUSCHLAG-RECHNER
 // ==========================================
 export function calculateSolidaritaetszuschlag(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
   const incomeTax = Math.max(0, Number(inputs.incomeTax) || 0);
   const isMarried = inputs.maritalStatus === 'married';
@@ -896,7 +902,7 @@ export function calculateKirchensteuer(inputs: Record<string, any>): Calculation
 // 7. SOZIALABGABEN-RECHNER
 // ==========================================
 export function calculateSozialabgaben(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
   const monthlyGross = Math.max(0, Number(inputs.monthlyGross) || 0);
   const state = String(inputs.federalState || 'other');
@@ -922,7 +928,8 @@ export function calculateSozialabgaben(inputs: Record<string, any>): Calculation
   // Pflegeversicherung
   const isSachsen = state === 'sachsen';
   let anPvRate = isSachsen ? config.pflegeSachsenAnteilAN : config.beitragssatzPflegeversicherung / 2;
-  const agPv = kvGross * (isSachsen ? config.pflegeSachsenAnteilAG : config.beitragssatzPflegeversicherung / 2);
+  const pvGross = Math.min(monthlyGross, config.bbgPflegeversicherungMonat);
+  const agPv = pvGross * (isSachsen ? config.pflegeSachsenAnteilAG : config.beitragssatzPflegeversicherung / 2);
 
   if (age >= 23 && numChildren === 0) {
     anPvRate += config.pflegeZuschlagKinderlos;
@@ -930,7 +937,7 @@ export function calculateSozialabgaben(inputs: Record<string, any>): Calculation
     const eligibleKids = Math.min(4, numChildren - 1);
     anPvRate = Math.max(0.01, anPvRate - eligibleKids * config.pflegeAbschlagKind);
   }
-  const anPv = kvGross * anPvRate;
+  const anPv = pvGross * anPvRate;
 
   const totalAn = anRv + anAv + anKv + anPv;
   const totalAg = agRv + agAv + agKv + agPv;
@@ -959,7 +966,7 @@ export function calculateSozialabgaben(inputs: Record<string, any>): Calculation
 // 8. ARBEITGEBERKOSTEN-RECHNER
 // ==========================================
 export function calculateArbeitgeberkosten(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
   const monthlyGross = Math.max(0, Number(inputs.monthlyGross) || 0);
 
@@ -970,7 +977,7 @@ export function calculateArbeitgeberkosten(inputs: Record<string, any>): Calcula
   const agRv = rvGross * (config.beitragssatzRentenversicherung / 2);
   const agAv = rvGross * (config.beitragssatzArbeitslosenversicherung / 2);
   const agKv = kvGross * ((config.beitragssatzKrankenversicherungAllgemein + config.zusatzbeitragKrankenversicherungDurchschnitt) / 2);
-  const agPv = kvGross * (config.beitragssatzPflegeversicherung / 2);
+  const agPv = Math.min(monthlyGross, config.bbgPflegeversicherungMonat) * (config.beitragssatzPflegeversicherung / 2);
 
   const agSvTotal = agRv + agAv + agKv + agPv;
 
@@ -1009,7 +1016,7 @@ export function calculateArbeitgeberkosten(inputs: Record<string, any>): Calcula
 // 9. MINIJOB-RECHNER
 // ==========================================
 export function calculateMinijob(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
   const earnings = Math.min(config.minijobGrenze, Math.max(0, Number(inputs.earnings) || config.minijobGrenze));
   const hasRvOptOut = inputs.rvOptOut === 'yes' || inputs.rvOptOut === true;
@@ -1095,7 +1102,7 @@ export function computeUebergangsbereich(gross: number, config: TaxYearConfig): 
 }
 
 export function calculateMidijob(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
   const rawInput = inputs.earnings !== undefined ? inputs.earnings : inputs.monthlyGross;
   const rawEarnings = rawInput !== undefined && rawInput !== '' && !isNaN(Number(rawInput))
@@ -1173,7 +1180,7 @@ export function calculateMidijob(inputs: Record<string, any>): CalculationResult
 // 11. BONUS-NETTO-RECHNER (SONSTIGE BEZÜGE)
 // ==========================================
 export function calculateBonusNetto(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
 
   const rawRegular = inputs.regularGrossYear !== undefined ? inputs.regularGrossYear : inputs.regularGross;
@@ -1248,7 +1255,7 @@ export function calculateBonusNetto(inputs: Record<string, any>): CalculationRes
 // 12. ABFINDUNGSRECHNER (FÜNFTELREGELUNG § 34 EStG)
 // ==========================================
 export function calculateAbfindung(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear || '2026';
+  const taxYear = inputs.taxYear || currentTaxYear();
   const config = getTaxConfig(taxYear);
 
   const parsedIncome = readNumberInput(inputs.regularIncome);
@@ -1325,7 +1332,7 @@ export function calculateRenteBruttoNetto(inputs: Record<string, any>): Calculat
   }
 
   const retirementYear = Math.max(2005, Math.min(2040, parseInt(inputs.retirementYear || '2026', 10)));
-  const config = getTaxConfig('2026');
+  const config = getTaxConfig(inputs.taxYear || currentTaxYear());
 
   // Gesetzlicher Besteuerungsanteil nach amtlicher Kohortentabelle (§ 22 Nr. 1 Satz 3 Buchst. a Doppelbuchst. aa EStG)
   const taxableRate = getPensionTaxableRate(retirementYear);
@@ -1381,8 +1388,9 @@ export function calculateRenteBruttoNetto(inputs: Record<string, any>): Calculat
   // 1. Sozialabgabenabzug (direkter Einbehalt durch die Deutsche Rentenversicherung)
   // Beiträge höchstens bis zur Beitragsbemessungsgrenze der Kranken- und Pflegeversicherung (§ 223 Abs. 3 SGB V)
   const kvPvBase = Math.min(grossPension, config.bbgKrankenversicherungMonat);
+  const pvBase = Math.min(grossPension, config.bbgPflegeversicherungMonat);
   const monthlyKvdr = Math.round(kvPvBase * kvdrRate * 100) / 100;
-  const monthlyPvdr = Math.round(kvPvBase * pvdrRate * 100) / 100;
+  const monthlyPvdr = Math.round(pvBase * pvdrRate * 100) / 100;
   const monthlySocialDeductions = monthlyKvdr + monthlyPvdr;
   const payoutAfterSocial = Math.round(Math.max(0, grossPension - monthlySocialDeductions) * 100) / 100;
 

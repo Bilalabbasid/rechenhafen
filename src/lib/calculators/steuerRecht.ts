@@ -1,7 +1,7 @@
 import { CalculationResult, ResultItem } from '@/types/calculator';
 import { formatCurrency, formatPercent, formatNumber } from '@/lib/formatters';
 import { getMinijobPeriod, getMinijobPeriodByYear, WEEKS_PER_MONTH, type MinijobPeriod } from '@/data/regulated/minijob';
-import { getTaxConfig } from '@/data/regulated/tax';
+import { getTaxConfig, currentTaxYear } from '@/data/regulated/tax';
 import { computeEStSingle, computeSolZ } from '@/lib/calculators/steuernGehalt';
 
 function readNumber(raw: unknown): number | null {
@@ -103,7 +103,7 @@ export function calculatePfaendung(inputs: Record<string, any>): CalculationResu
 // ---------------------------------------------------------------------------
 
 export function calculateSplittingvorteil(inputs: Record<string, any>): CalculationResult {
-  const taxYear = inputs.taxYear === '2025' ? '2025' : '2026';
+  const taxYear = ['2025', '2026', '2027'].includes(String(inputs.taxYear)) ? String(inputs.taxYear) : currentTaxYear();
   const config = getTaxConfig(taxYear);
   const a = readNumber(inputs.incomeA);
   const b = readNumber(inputs.incomeB);

@@ -45,6 +45,8 @@ export const TAX_CONFIG_2025: TaxYearConfig = {
   bbgRentenversicherungJahr: LEGAL_VALUES_2025.bbgRentenversicherungJahr.value,
   bbgKrankenversicherungMonat: LEGAL_VALUES_2025.bbgKrankenversicherungMonat.value,
   bbgKrankenversicherungJahr: LEGAL_VALUES_2025.bbgKrankenversicherungJahr.value,
+  bbgPflegeversicherungMonat: LEGAL_VALUES_2025.bbgKrankenversicherungMonat.value,
+  bbgPflegeversicherungJahr: LEGAL_VALUES_2025.bbgKrankenversicherungJahr.value,
   jaegKrankenversicherungMonat: LEGAL_VALUES_2025.jaegKrankenversicherungMonat.value,
   jaegKrankenversicherungJahr: LEGAL_VALUES_2025.jaegKrankenversicherungJahr.value,
 

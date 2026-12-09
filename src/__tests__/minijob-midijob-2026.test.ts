@@ -97,7 +97,8 @@ describe('minijob-rechner and midijob-rechner share the 2026 values', () => {
     const minijobCalc = getCalculatorBySlug('minijob-rechner')!;
     expect(minijobCalc).toBeDefined();
     expect(minijobCalc.h1).toContain('Minijob');
-    expect(minijobCalc.metaTitle).toContain('603');
+    expect(minijobCalc.metaTitle).toContain('633');
+    expect(minijobCalc.metaDescription).toContain('603');
     expect(minijobCalc.timeSensitiveMeta?.year).toBe(2026);
   });
 

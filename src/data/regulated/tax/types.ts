@@ -54,6 +54,8 @@ export interface TaxYearConfig {
   bbgRentenversicherungJahr: number;
   bbgKrankenversicherungMonat: number;
   bbgKrankenversicherungJahr: number;
+  bbgPflegeversicherungMonat: number; // = KV-Grenze, außer 2027 nach geltendem Recht (§ 55 Abs. 2 SGB XI)
+  bbgPflegeversicherungJahr: number;
   jaegKrankenversicherungMonat: number;
   jaegKrankenversicherungJahr: number;
 

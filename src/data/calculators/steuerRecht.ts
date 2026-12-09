@@ -1,3 +1,4 @@
+import { currentTaxYear } from '@/data/regulated/tax';
 import { CalculatorDefinition } from '@/types/calculator';
 import { calculatePfaendung, calculateSplittingvorteil, calculateMinijobStunden, pfaendungsFreibetrag, PFAENDUNGSFREIGRENZEN } from '@/lib/calculators/steuerRecht';
 import { getMinijobPeriod, getMinijobPeriodByYear, WEEKS_PER_MONTH } from '@/data/regulated/minijob';
@@ -142,9 +143,9 @@ export const STEUER_RECHT_CALCULATORS: CalculatorDefinition[] = [
     shortName: 'Ehegattensplitting',
     category: 'steuern-gehalt',
     subcategory: 'Einkommensteuer',
-    metaTitle: 'Ehegattensplitting-Rechner 2026 – Splittingvorteil berechnen',
-    metaDescription: 'Ehegattensplitting-Rechner 2026: Wie viel Steuern sparen Ehepaare durch die Zusammenveranlagung? Splittingtarif gegen Einzelveranlagung, mit Soli.',
-    h1: 'Ehegattensplitting-Rechner 2026: So viel Steuern spart die Zusammenveranlagung',
+    metaTitle: 'Ehegattensplitting-Rechner 2027 – Splittingvorteil berechnen',
+    metaDescription: 'Ehegattensplitting-Rechner 2027: Wie viel Steuern sparen Ehepaare durch die Zusammenveranlagung? Splittingtarif gegen Einzelveranlagung, mit Soli.',
+    h1: 'Ehegattensplitting-Rechner 2027: So viel Steuern spart die Zusammenveranlagung',
     shortDescription: 'Vergleicht die Einkommensteuer von Ehepaaren mit Splittingtarif und Einzelveranlagung und zeigt den Splittingvorteil.',
     searchKeywords: [
       'ehegattensplitting rechner',
@@ -163,8 +164,9 @@ export const STEUER_RECHT_CALCULATORS: CalculatorDefinition[] = [
         id: 'taxYear',
         label: 'Steuerjahr',
         type: 'select',
-        defaultValue: '2026',
+        defaultValue: currentTaxYear(),
         options: [
+          { value: '2027', label: '2027' },
           { value: '2026', label: '2026' },
           { value: '2025', label: '2025' },
         ],

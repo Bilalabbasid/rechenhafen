@@ -85,6 +85,9 @@ export interface GermanLegalValues {
   bbgRentenversicherungJahr: LegalConstant<number>;
   bbgKrankenversicherungMonat: LegalConstant<number>;
   bbgKrankenversicherungJahr: LegalConstant<number>;
+  /** Only set when the PV ceiling differs from the KV ceiling (2027 under current law); otherwise the KV ceiling applies. */
+  bbgPflegeversicherungMonat?: LegalConstant<number>;
+  bbgPflegeversicherungJahr?: LegalConstant<number>;
   jaegKrankenversicherungMonat: LegalConstant<number>;
   jaegKrankenversicherungJahr: LegalConstant<number>;
 
