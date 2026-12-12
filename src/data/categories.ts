@@ -116,7 +116,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     metaTitle: 'Steuer- & Gehaltsrechner – Brutto-Netto, Einkommensteuer & Abgaben',
     metaDescription: 'Steuer- und Gehaltsrechner 2026: Netto aus Brutto, Einkommensteuer, Splittingvorteil, Minijob, Midijob, Abfindung und Arbeitgeberkosten berechnen.',
     introText: "Hier rechnen Sie aus, was vom Gehalt nach Lohnsteuer und Sozialabgaben übrig bleibt, welches Brutto für ein Wunsch-Netto nötig ist und wie hoch die Einkommensteuer auf ein zu versteuerndes Einkommen ausfällt. Weitere Rechner decken den Splittingvorteil von Ehepaaren, Minijob und Midijob, Boni, Abfindungen mit Fünftelregelung, die Netto-Rente, die Gewerbesteuer und die Kosten eines Arbeitsplatzes für den Arbeitgeber ab.\n\nGrundlage sind der Einkommensteuertarif nach § 32a EStG, der Solidaritätszuschlag, die Beitragssätze und Beitragsbemessungsgrenzen der Sozialversicherung sowie die Regeln für den Übergangsbereich nach § 20 SGB IV. Voreingestellt ist das Jahr 2026; in den meisten Rechnern lässt sich zum Vergleich 2025 wählen, etwa für die Steuererklärung des Vorjahres.\n\nDie Ergebnisse gelten für typische Fälle. Eingetragene Freibeträge, das Faktorverfahren, Werbungskosten über dem Pauschbetrag oder Lohnersatzleistungen im Progressionsvorbehalt verändern Ihre tatsächliche Steuer; maßgeblich sind Lohnabrechnung und Steuerbescheid.",
-    relevantArticleSlugs: ["weihnachtsgeld-netto-berechnen-2026","grenzsteuersatz-durchschnittssteuersatz-unterschied","lohnsteuer-einkommensteuer-unterschied"],
+    relevantArticleSlugs: ["steuererklaerung-2026-erstattung","beitragsbemessungsgrenze-2027","weihnachtsgeld-netto-berechnen-2026","grenzsteuersatz-durchschnittssteuersatz-unterschied","lohnsteuer-einkommensteuer-unterschied"],
   },
   {
     id: 'gesundheit-fitness',
@@ -129,7 +129,7 @@ export const CATEGORIES: CategoryDefinition[] = [
     metaTitle: 'Gesundheits- & Fitnessrechner – BMI, Kalorienbedarf & Puls',
     metaDescription: 'BMI und Taille einordnen, Kalorienbedarf nach Mifflin-St Jeor, Eiweiß und Makros, Blutdruck nach ESH, Pulszonen – Schätzwerte, keine Diagnose.',
     introText: "Die Rechner in Gesundheit & Fitness schätzen Körpermaße, Energiebedarf und Trainingswerte aus wenigen Angaben: BMI und Taillenumfang, Grundumsatz und Tagesbedarf, Eiweiß und Makronährstoffe, Pulszonen sowie den Kalorienverbrauch beim Gehen, Schwimmen oder Radfahren. Dazu kommen Rechner für Blutdruck-Einordnung, Koffein- und Alkoholabbau und Intervallfasten.\n\nGrundlage sind veröffentlichte Formeln und Grenzwerte, zum Beispiel die BMI-Klassen der WHO, die Mifflin-St-Jeor-Gleichung für den Grundumsatz, die Blutdruck-Einteilung der European Society of Hypertension und die Eiweiß-Referenzwerte der DGE. Bei jedem Rechner steht, welche Formel er verwendet.\n\nAlle Ergebnisse sind Durchschnittswerte für gesunde Erwachsene. Sie stellen keine Diagnose und ersetzen keine ärztliche Untersuchung; bei Beschwerden, in der Schwangerschaft oder mit Vorerkrankungen sprechen Sie bitte mit Ihrer Ärztin oder Ihrem Arzt.",
-    relevantArticleSlugs: ["gluehwein-promille-berechnen","1-cup-milch-in-gramm","erythrit-statt-zucker-backen"],
+    relevantArticleSlugs: ["kaloriendefizit-berechnen","gluehwein-promille-berechnen","1-cup-milch-in-gramm","erythrit-statt-zucker-backen"],
   },
   {
     id: 'familie-schwangerschaft',

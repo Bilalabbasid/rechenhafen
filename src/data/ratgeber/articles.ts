@@ -4,6 +4,9 @@ import { WEIHNACHTSGELD_ARTICLE } from './weihnachtsgeld';
 import { BRUECKENTAGE_2027_ARTICLE } from './brueckentage2027';
 import { MINDESTLOHN_2027_ARTICLE } from './mindestlohn2027';
 import { GLUEHWEIN_PROMILLE_ARTICLE } from './gluehweinPromille';
+import { STEUERERKLAERUNG_2026_ARTICLE } from './steuererklaerung2026';
+import { BBG_2027_ARTICLE } from './beitragsbemessungsgrenze2027';
+import { KALORIENDEFIZIT_ARTICLE } from './kaloriendefizit';
 import { CO2_PRICE_2026_CORRIDOR, EMISSION_FACTORS } from '@/data/emissions';
 import { calculateLandlordTenantCO2 } from '@/lib/calculators/co2';
 import { formatCurrency, formatNumber } from '@/lib/formatters';
@@ -29,6 +32,9 @@ const FW_KOSTAUFG = fernwaermeSplit(0.447);
 const FW_GAS_HEAT_FACTOR = EMISSION_FACTORS.brennstoff_erdgas_ebev.value / 0.9;
 
 export const RATGEBER_ARTICLES: RatgeberArticle[] = [
+  STEUERERKLAERUNG_2026_ARTICLE,
+  BBG_2027_ARTICLE,
+  KALORIENDEFIZIT_ARTICLE,
   BRUECKENTAGE_2027_ARTICLE,
   GLUEHWEIN_PROMILLE_ARTICLE,
   MINDESTLOHN_2027_ARTICLE,

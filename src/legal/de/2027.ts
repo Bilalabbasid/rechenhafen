@@ -8,7 +8,7 @@ import { GermanLegalValues } from './types';
  * (BMF-Schreiben vom 4.12.2026, IV C 5 – S 2361/00025/017/034). Nach der Verkündung des Gesetzes hier nachziehen.
  * Sozialversicherung: Rechengrößen 2027 laut Sozialversicherungs-Rechengrößenverordnung 2027 (BR-Drs. 576/26).
  * Kranken- und Pflegeversicherung haben 2027 unterschiedliche Beitragsbemessungsgrenzen (s. bbgPflegeversicherung*),
- * solange das Pflegeneuordnungsgesetz nicht beschlossen ist.
+ * bis das Pflegeneuordnungsgesetz in Kraft ist (Bundestag 11.12.2026 beschlossen, Bundesrat voraussichtlich 18.12.2026).
  *
  * Alle Werte basieren auf amtlichen Veröffentlichungen im Bundesgesetzblatt (BGBl.),
  * dem Bundesanzeiger (BAnz) oder den offiziellen Gesetzestexten des Bundesministeriums der Justiz.
@@ -306,7 +306,7 @@ export const LEGAL_VALUES_2027: GermanLegalValues = {
     validFrom: '2027-01-01',
     verified: true,
     checkedAt: '2026-12-09',
-    description: 'Beitragsbemessungsgrenze Pflegeversicherung 2027 nach geltendem Recht, monatlich (das Pflegeneuordnungsgesetz würde sie an die KV-Grenze von 6.375 € angleichen)',
+    description: 'Beitragsbemessungsgrenze Pflegeversicherung 2027 nach geltendem Recht, monatlich (das Pflegeneuordnungsgesetz, vom Bundestag am 11.12.2026 beschlossen, Bundesrat voraussichtlich 18.12.2026, würde sie an die KV-Grenze von 6.375 € angleichen)',
   },
   bbgPflegeversicherungJahr: {
     value: 72900,
@@ -316,7 +316,7 @@ export const LEGAL_VALUES_2027: GermanLegalValues = {
     validFrom: '2027-01-01',
     verified: true,
     checkedAt: '2026-12-09',
-    description: 'Beitragsbemessungsgrenze Pflegeversicherung 2027 nach geltendem Recht, jährlich (das Pflegeneuordnungsgesetz würde sie an die KV-Grenze von 76.500 € angleichen)',
+    description: 'Beitragsbemessungsgrenze Pflegeversicherung 2027 nach geltendem Recht, jährlich (das Pflegeneuordnungsgesetz, vom Bundestag am 11.12.2026 beschlossen, Bundesrat voraussichtlich 18.12.2026, würde sie an die KV-Grenze von 76.500 € angleichen)',
   },
   jaegKrankenversicherungMonat: {
     value: 7012.5,
@@ -398,7 +398,7 @@ export const LEGAL_VALUES_2027: GermanLegalValues = {
     validFrom: '2027-01-01',
     verified: true,
     checkedAt: '2026-12-09',
-    description: 'Beitragszuschlag für Kinderlose ab 23 Jahren nach geltendem § 55 Abs. 3 SGB XI. Das Pflegeneuordnungsgesetz (BT-Drs. 21/8869) würde ihn auf 0,9 % anheben; Abstimmung steht aus (Stand 9.12.2026)',
+    description: 'Beitragszuschlag für Kinderlose ab 23 Jahren nach geltendem § 55 Abs. 3 SGB XI. Das Pflegeneuordnungsgesetz (BT-Drs. 21/8869) hebt ihn auf 0,9 % an: im Bundestag am 11.12.2026 beschlossen, Zustimmung des Bundesrats steht aus (voraussichtlich 18.12.2026)',
   },
   pflegeAbschlagKind: {
     value: 0.0025,

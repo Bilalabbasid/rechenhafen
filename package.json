@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "audit": "tsx scripts/audit-calculators.ts",
     "indexnow": "tsx scripts/indexnow.ts",
-    "content-dates": "tsx scripts/page-content-dates.ts"
+    "content-dates": "tsx scripts/page-content-dates.ts",
+    "ratgeber-image": "node scripts/ratgeber-image.mjs"
   },
   "dependencies": {
     "next": "^15.2.1",
