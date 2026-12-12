@@ -170,6 +170,13 @@ export const STEUERERKLAERUNG_2026_ARTICLE: RatgeberArticle = {
   publishedAt: '2026-12-11',
   updatedAt: '2026-12-11',
   readingTimeMin: 9,
+  coverIllustration: {
+    src: '/images/ratgeber/steuererklaerung-2026-erstattung-cover.webp',
+    alt: 'Aufgeräumter Holzschreibtisch am Fenster mit geschlossenem Laptop, Ordner voller weißer Blätter, Stift, Lesebrille und einer Tasse Kaffee',
+    caption: 'Gesammelte Belege und Unterlagen bilden die Grundlage für die Einkommensteuererklärung.',
+    width: 1200,
+    height: 675,
+  },
   author: {
     name: AUTHOR_DISPLAY_NAME,
     role: 'RechenHafen',

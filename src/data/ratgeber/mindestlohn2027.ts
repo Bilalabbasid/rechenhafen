@@ -153,6 +153,13 @@ export const MINDESTLOHN_2027_ARTICLE: RatgeberArticle = {
   publishedAt: '2026-11-28',
   updatedAt: '2026-11-28',
   readingTimeMin: 8,
+  coverIllustration: {
+    src: '/images/ratgeber/mindestlohn-2027-netto-cover.webp',
+    alt: 'Hände einer Person mit heller Schürze legen Euro-Scheine und Münzen neben ein leeres Klemmbrett mit Papier und Stift auf eine hölzerne Bäckereitheke',
+    caption: 'Geleistete Arbeitsstunden und gesetzlicher Mindestlohn bestimmen den monatlichen Verdienst in vielen Branchen.',
+    width: 1200,
+    height: 675,
+  },
   author: {
     name: AUTHOR_DISPLAY_NAME,
     role: 'RechenHafen',

@@ -185,6 +185,13 @@ export const BBG_2027_ARTICLE: RatgeberArticle = {
   publishedAt: '2026-12-11',
   updatedAt: '2026-12-11',
   readingTimeMin: 9,
+  coverIllustration: {
+    src: '/images/ratgeber/beitragsbemessungsgrenze-2027-cover.webp',
+    alt: 'Heller Schreibtisch mit geschlossenem weißem Briefumschlag, hellblauer Chipkarte ohne Beschriftung, silbernem Stift und Taschenrechner mit leerem Display',
+    caption: 'Gehaltsabrechnung und Krankenversicherung hängen direkt von den gesetzlichen Beitragsbemessungsgrenzen ab.',
+    width: 1200,
+    height: 675,
+  },
   author: {
     name: AUTHOR_DISPLAY_NAME,
     role: 'RechenHafen',

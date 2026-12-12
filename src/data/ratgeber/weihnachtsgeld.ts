@@ -72,6 +72,13 @@ export const WEIHNACHTSGELD_ARTICLE: RatgeberArticle = {
   publishedAt: '2026-11-24',
   updatedAt: '2026-11-24',
   readingTimeMin: 6,
+  coverIllustration: {
+    src: '/images/ratgeber/weihnachtsgeld-netto-berechnen-2026-cover.webp',
+    alt: 'Holztisch im warmen Abendlicht mit geöffnetem weißem Umschlag und leerem Blatt, grauem Taschenrechner ohne Anzeige, Tannenzweig und brennender Kerze',
+    caption: 'Weihnachtsgeld wird als sonstiger Bezug abgerechnet, weshalb netto oft weniger ankommt als erwartet.',
+    width: 1200,
+    height: 675,
+  },
   author: {
     name: AUTHOR_DISPLAY_NAME,
     role: 'RechenHafen',

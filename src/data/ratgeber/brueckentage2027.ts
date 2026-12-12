@@ -292,6 +292,13 @@ export const BRUECKENTAGE_2027_ARTICLE: RatgeberArticle = {
   publishedAt: '2026-11-28',
   updatedAt: '2026-11-28',
   readingTimeMin: 8,
+  coverIllustration: {
+    src: '/images/ratgeber/brueckentage-2027-cover.webp',
+    alt: 'Sonniger Holzschreibtisch mit Sonnenbrille, schlichtem grünem Buch und Kaffeetasse, im unscharfen Hintergrund ein Wandkalender mit bunten Klebepunkten',
+    caption: 'Mit gezielt gesetzten Urlaubstagen rund um Feiertage lassen sich längere Auszeiten planen.',
+    width: 1200,
+    height: 675,
+  },
   author: {
     name: AUTHOR_DISPLAY_NAME,
     role: 'RechenHafen',

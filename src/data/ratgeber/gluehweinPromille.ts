@@ -163,6 +163,13 @@ export const GLUEHWEIN_PROMILLE_ARTICLE: RatgeberArticle = {
   publishedAt: '2026-11-28',
   updatedAt: '2026-11-28',
   readingTimeMin: 8,
+  coverIllustration: {
+    src: '/images/ratgeber/gluehwein-promille-berechnen-cover.webp',
+    alt: 'Dampfende dunkelrote Keramiktasse ohne Aufdruck und ein schwarzer Autoschlüssel auf einer Holztheke vor unscharfen Lichterketten eines Weihnachtsmarkts',
+    caption: 'Nach dem Glühwein auf dem Weihnachtsmarkt gehört der Autoschlüssel nicht in die Hand.',
+    width: 1200,
+    height: 675,
+  },
   author: {
     name: AUTHOR_DISPLAY_NAME,
     role: 'RechenHafen',

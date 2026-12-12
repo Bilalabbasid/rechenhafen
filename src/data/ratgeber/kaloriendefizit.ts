@@ -153,6 +153,13 @@ export const KALORIENDEFIZIT_ARTICLE: RatgeberArticle = {
   publishedAt: '2026-12-11',
   updatedAt: '2026-12-11',
   readingTimeMin: 9,
+  coverIllustration: {
+    src: '/images/ratgeber/kaloriendefizit-berechnen-cover.webp',
+    alt: 'Schüssel mit Gemüse, Vollkorngetreide, Avocado und Geflügel neben einem Glas Wasser auf einem Holztisch, im Hintergrund graue Laufschuhe auf einer Bank',
+    caption: 'Ausgewogene Mahlzeiten und regelmäßige Bewegung helfen dabei, ein moderates Kaloriendefizit im Alltag einzuhalten.',
+    width: 1200,
+    height: 675,
+  },
   author: {
     name: AUTHOR_DISPLAY_NAME,
     role: 'RechenHafen',
