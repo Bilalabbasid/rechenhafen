@@ -50,6 +50,13 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
     publishedAt: '2026-03-15',
     updatedAt: '2026-09-20',
     readingTimeMin: 6,
+    coverIllustration: {
+      src: '/images/ratgeber/werktage-arbeitstage-unterschied-cover.webp',
+      alt: 'Holzschreibtisch am Fenster mit Kaffeetasse, silbernem Stift und einem leeren Tischkalender, auf dem ein grüner Klebezettel eine Spalte markiert',
+      caption: 'Ob der Samstag mitzählt, macht bei Fristen, Urlaub und der Unterscheidung von Werk- und Arbeitstagen den entscheidenden Unterschied.',
+      width: 1200,
+      height: 675,
+    },
     author: {
       name: AUTHOR_DISPLAY_NAME,
       role: 'Redaktion RechenHafen',
@@ -208,6 +215,13 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
     publishedAt: '2026-03-18',
     updatedAt: '2026-10-12',
     readingTimeMin: 7,
+    coverIllustration: {
+      src: '/images/ratgeber/stundenlohn-aus-monatsgehalt-berechnen-cover.webp',
+      alt: 'Schlichte runde Wanduhr ohne Ziffern über einem Holzschreibtisch mit geschlossenem weißem Briefumschlag und silbernem Kugelschreiber',
+      caption: 'Aus Arbeitszeit und festem Monatsgehalt lässt sich der tatsächliche Stundenlohn nachvollziehbar ableiten.',
+      width: 1200,
+      height: 675,
+    },
     author: {
       name: AUTHOR_DISPLAY_NAME,
       role: 'Redaktion RechenHafen',
@@ -639,6 +653,13 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
     publishedAt: '2026-03-21',
     updatedAt: '2026-09-20',
     readingTimeMin: 7,
+    coverIllustration: {
+      src: '/images/ratgeber/mietbelastungsquote-berechnen-cover.webp',
+      alt: 'Wohnungsschlüssel am Metallring, geschlossener brauner Ordner und Keramiktasse auf einem Holztisch vor einer hellen, leeren Altbauwohnung',
+      caption: 'Vor dem Einzug zeigt die Mietbelastungsquote, wie gut die monatliche Miete zum eigenen Haushaltsbudget passt.',
+      width: 1200,
+      height: 675,
+    },
     author: {
       name: AUTHOR_DISPLAY_NAME,
       role: 'Redaktion RechenHafen',
@@ -920,6 +941,13 @@ export const RATGEBER_ARTICLES: RatgeberArticle[] = [
     publishedAt: '2026-03-25',
     updatedAt: '2026-09-21',
     readingTimeMin: 7,
+    coverIllustration: {
+      src: '/images/ratgeber/pendelkosten-monat-berechnen-cover.webp',
+      alt: 'Regionalbahn bei der Einfahrt an einem ruhigen Bahnsteig im Morgengrauen, im Hintergrund fährt ein Auto auf einer von Bäumen gesäumten Landstraße',
+      caption: 'Ob mit der Bahn oder dem Auto: Der tägliche Arbeitsweg schlägt sich spürbar im monatlichen Budget nieder.',
+      width: 1200,
+      height: 675,
+    },
     author: {
       name: AUTHOR_DISPLAY_NAME,
       role: 'Redaktion RechenHafen',
