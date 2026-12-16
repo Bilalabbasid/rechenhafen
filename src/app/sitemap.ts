@@ -49,11 +49,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/impressum/`,
-      lastModified: new Date('2026-11-05T00:00:00.000Z'),
+      lastModified: new Date('2026-12-16T00:00:00.000Z'),
     },
     {
       url: `${baseUrl}/datenschutz/`,
-      lastModified: new Date('2026-11-17T00:00:00.000Z'),
+      lastModified: new Date('2026-12-16T00:00:00.000Z'),
     },
     {
       url: `${baseUrl}/rechner-einbinden/`,

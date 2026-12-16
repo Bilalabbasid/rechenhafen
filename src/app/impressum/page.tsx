@@ -2,7 +2,8 @@ import React from 'react';
 import { Metadata } from 'next';
 import Breadcrumbs from '@/components/calculator/Breadcrumbs';
 import styles from '@/styles/layout.module.css';
-import { SITE_OWNER } from '@/config/site-owner';
+import { SITE_OWNER, encodedContactEmail } from '@/config/site-owner';
+import ContactEmailButton from '@/components/common/ContactEmailButton';
 
 export const metadata: Metadata = {
   title: 'Impressum',
@@ -24,7 +25,7 @@ export default function ImpressumPage() {
         </h1>
         {imp.name && (
           <p style={{ fontSize: '1.05rem', color: 'var(--color-text-muted)', marginBottom: 'var(--space-6)' }}>
-            Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) und § 18 Abs. 2 Medienstaatsvertrag (MStV)
+            Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG){imp.responsiblePerson && ' und § 18 Abs. 2 Medienstaatsvertrag (MStV)'}
           </p>
         )}
 
@@ -37,11 +38,14 @@ export default function ImpressumPage() {
             {imp.name && (<><strong>{imp.name}</strong><br /></>)}
             {imp.street && (<>{imp.street}<br /></>)}
             {imp.city && (<>{imp.city}<br /></>)}
-            {SITE_OWNER.contactEmail && (
-              <>E-Mail: <a href={`mailto:${SITE_OWNER.contactEmail}`} style={{ color: 'var(--color-primary)' }}>{SITE_OWNER.contactEmail}</a><br /></>
-            )}
             Website: https://rechenhafen.de
           </p>
+          {SITE_OWNER.contactEmail && (
+            <div style={{ marginTop: 'var(--space-3)' }}>
+              <strong>Kontakt per E-Mail:</strong>
+              <div style={{ marginTop: 'var(--space-2)' }}><ContactEmailButton encoded={encodedContactEmail()} /></div>
+            </div>
+          )}
           {imp.register && (
             <p style={{ marginTop: 'var(--space-2)' }}>
               <strong>Registereintrag:</strong><br />

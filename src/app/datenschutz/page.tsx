@@ -2,7 +2,8 @@ import React from 'react';
 import { Metadata } from 'next';
 import Breadcrumbs from '@/components/calculator/Breadcrumbs';
 import styles from '@/styles/layout.module.css';
-import { SITE_OWNER } from '@/config/site-owner';
+import { SITE_OWNER, encodedContactEmail } from '@/config/site-owner';
+import ContactEmailButton from '@/components/common/ContactEmailButton';
 
 export const metadata: Metadata = {
   title: 'Datenschutzerklärung',
@@ -74,10 +75,8 @@ export default function DatenschutzPage() {
             {SITE_OWNER.impressum.name && (<><br />{SITE_OWNER.impressum.name}</>)}
             {SITE_OWNER.impressum.street && (<><br />{SITE_OWNER.impressum.street}</>)}
             {SITE_OWNER.impressum.city && (<><br />{SITE_OWNER.impressum.city}</>)}
-            {SITE_OWNER.contactEmail && (
-              <><br />E-Mail: <a href={`mailto:${SITE_OWNER.contactEmail}`} style={linkStyle}>{SITE_OWNER.contactEmail}</a></>
-            )}
           </p>
+          {SITE_OWNER.contactEmail && <div style={{ marginTop: 'var(--space-3)' }}><ContactEmailButton encoded={encodedContactEmail()} /></div>}
         </section>
 
         <section style={sectionStyle}>

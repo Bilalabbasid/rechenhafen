@@ -3,7 +3,8 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/calculator/Breadcrumbs';
 import styles from '@/styles/layout.module.css';
-import { SITE_OWNER } from '@/config/site-owner';
+import { SITE_OWNER, encodedContactEmail } from '@/config/site-owner';
+import ContactEmailButton from '@/components/common/ContactEmailButton';
 import { Anchor, ShieldCheck, Cpu, BookOpen, AlertCircle, RefreshCw, Mail } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -34,7 +35,6 @@ export default function UeberUnsPage() {
       name: 'RechenHafen',
       url: 'https://rechenhafen.de',
       logo: 'https://rechenhafen.de/icon.svg',
-      ...(SITE_OWNER.contactEmail ? { email: SITE_OWNER.contactEmail } : {}),
       ...(SITE_OWNER.editorName.trim()
         ? { founder: { '@type': 'Person', name: SITE_OWNER.editorName.trim() } }
         : {}),
@@ -166,11 +166,9 @@ export default function UeberUnsPage() {
           <p style={{ fontSize: '0.95rem', margin: 0 }}>
             Trotz sorgfältiger Recherche und automatisierter Tests können sich Gesetzesfassungen ändern oder Einzelfall-Konstellationen auftreten. Wenn Ihnen eine Unstimmigkeit, ein veralteter Wert oder ein Rundungsfehler auffällt, freuen wir uns über Ihren Hinweis:
           </p>
-          <p style={{ margin: 'var(--space-3) 0 0', fontWeight: 600 }}>
-            E-Mail: <a href={`mailto:${SITE_OWNER.contactEmail}`} style={{ color: 'var(--color-primary)' }}>{SITE_OWNER.contactEmail}</a>
-          </p>
+          <div style={{ margin: 'var(--space-3) 0 0' }}><ContactEmailButton encoded={encodedContactEmail()} /></div>
           <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', margin: 'var(--space-2) 0 0' }}>
-            Bitte geben Sie die betroffene Rechner-URL sowie die konkreten Eingabewerte an. Jeder Hinweis wird manuell anhand der jeweiligen Primärquelle verifiziert, behoben und im Änderungsprotokoll dokumentiert.
+            Bitte geben Sie die betroffene Rechner-URL sowie die konkreten Eingabewerte an. Wir prüfen Hinweise anhand der jeweiligen Quelle und korrigieren bestätigte Fehler.
           </p>
         </section>
         )}

@@ -6,11 +6,9 @@
  * like "[FILL: …]" into page code again – leave a field empty instead, and the
  * pages fall back to the organisation name or hide the line.
  *
- * All fields are intentionally empty (owner decision, Nov 2026): no name, address
- * or contact is published. Empty fields render nothing.
- * Legal note: German commercial sites (incl. ad-funded ones) are generally required
- * to publish an Impressum with name and address (§ 5 DDG). Fill `impressum.*` if
- * that ever applies.
+ * Operator details supplied by the owner in Dec 2026 (the address is a virtual office).
+ * Empty fields render nothing. Only enter real, current data here: German commercial
+ * sites (incl. ad-funded ones) must publish name, address and an e-mail (§ 5 DDG).
  */
 
 export interface SiteOwner {
@@ -33,7 +31,7 @@ export interface SiteOwner {
     register: string;
     /** USt-IdNr. – empty if none. */
     vatId: string;
-    /** Natural person responsible under § 18 Abs. 2 MStV. */
+    /** Natural person responsible under § 18 Abs. 2 MStV. Must permanently live in Germany; empty = section hidden. */
     responsiblePerson: string;
     /** Address of that person, if different from the operator address. */
     responsibleAddress: string;
@@ -44,11 +42,11 @@ export const SITE_OWNER: SiteOwner = {
   editorName: '',
   editorBio: '',
   editorProfiles: [],
-  contactEmail: '',
+  contactEmail: 'abbasi.bilal2000@gmail.com',
   impressum: {
-    name: '',
-    street: '',
-    city: '',
+    name: 'Bilal Abbasi',
+    street: 'Mönckebergstraße 10',
+    city: '20095 Hamburg, Deutschland',
     register: '',
     vatId: '',
     responsiblePerson: '',
@@ -70,8 +68,16 @@ export function authorSchema() {
     : { '@type': 'Organization', name: ORG_NAME, url: ABOUT_URL };
 }
 
+/**
+ * Contact address for <ContactEmailButton>, Base64-encoded so it is not readable in the page source.
+ * Never render SITE_OWNER.contactEmail directly (owner decision, Dec 2026).
+ */
+export function encodedContactEmail(): string {
+  return Buffer.from(SITE_OWNER.contactEmail, 'utf-8').toString('base64');
+}
+
 /** True once all fields required for a lawful Impressum are filled. */
 export function isImpressumComplete(): boolean {
   const i = SITE_OWNER.impressum;
-  return [i.name, i.street, i.city, i.responsiblePerson].every((v) => v.trim().length > 0);
+  return [i.name, i.street, i.city, SITE_OWNER.contactEmail].every((v) => v.trim().length > 0);
 }

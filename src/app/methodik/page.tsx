@@ -6,7 +6,8 @@ import styles from '@/styles/layout.module.css';
 import { LEGAL_VALUES_2026, LegalConstant } from '@/legal/de';
 import { CheckCircle2, AlertTriangle, BookOpen, ExternalLink, HelpCircle, Mail, Clock, ShieldAlert, Cpu } from 'lucide-react';
 
-import { SITE_OWNER } from '@/config/site-owner';
+import { SITE_OWNER, encodedContactEmail } from '@/config/site-owner';
+import ContactEmailButton from '@/components/common/ContactEmailButton';
 export const metadata: Metadata = {
   title: 'Wie wir rechnen: Methodik, Datenquellen & Grenzen',
   description: 'Transparenz bei RechenHafen: Woher unsere Zahlen stammen, wie Formeln getestet werden, wann Gesetzeswerte aktualisiert werden und wo die Grenzen eines Online-Rechners liegen.',
@@ -320,12 +321,12 @@ export default function MethodikPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <Mail size={18} style={{ color: 'var(--color-primary)' }} />
-              <span><strong>Redaktionskontakt:</strong> <a href={`mailto:${SITE_OWNER.contactEmail}`} style={{ color: 'var(--color-primary)' }}>{SITE_OWNER.contactEmail}</a></span>
+              <span><strong>Redaktionskontakt:</strong> <ContactEmailButton encoded={encodedContactEmail()} /></span>
             </div>
             <div>
-              <strong>Unser Qualitätsversprechen:</strong>
+              <strong>So gehen wir mit Hinweisen um:</strong>
               <p style={{ margin: '4px 0 0', fontSize: '0.9rem' }}>
-                Jeder gemeldete Fehler wird innerhalb von 5 Werktagen redaktionell und rechnerisch geprüft. Bestätigte Formelkorrekturen werden mit neuem Unittest eingespielt und im Änderungsprotokoll transparent dokumentiert.
+                Wir prüfen Hinweise anhand der jeweiligen Quelle und korrigieren bestätigte Fehler. Eine feste Antwortzeit können wir nicht zusagen.
               </p>
             </div>
           </div>
