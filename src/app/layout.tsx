@@ -112,13 +112,15 @@ export default function RootLayout({
       <head>
         <meta name="google" content="notranslate" />
         <meta name="google-adsense-account" content="ca-pub-4789347477675358" />
-        <SiteOnly>
-          <script
-            async
-            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4789347477675358"
-            crossOrigin="anonymous"
-          />
-        </SiteOnly>
+        {process.env.NEXT_PUBLIC_ENABLE_ADSENSE === 'true' && (
+          <SiteOnly>
+            <script
+              async
+              src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4789347477675358"
+              crossOrigin="anonymous"
+            />
+          </SiteOnly>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }}

@@ -456,28 +456,24 @@ describe('SEO & 301 Redirects Verification', () => {
     }
   });
 
-  it('includes exact Google AdSense ownership verification tag and AdSense script in root layout <head>', () => {
+  it('keeps Google AdSense ownership verification tag and gates AdSense script behind NEXT_PUBLIC_ENABLE_ADSENSE', () => {
     const layoutPath = path.resolve(__dirname, '../app/layout.tsx');
     const layoutContent = fs.readFileSync(layoutPath, 'utf8');
 
     // Exact required meta tag
     expect(layoutContent).toContain('<meta name="google-adsense-account" content="ca-pub-4789347477675358" />');
 
-    // Exactly two instances (one meta verification tag, one script tag)
-    const matches = layoutContent.match(/ca-pub-4789347477675358/g);
-    expect(matches).not.toBeNull();
-    expect(matches?.length).toBe(2);
-
-    // AdSense script in <head>
+    // AdSense script is gated behind env flag (disabled by default during SEO recovery)
+    expect(layoutContent).toContain("process.env.NEXT_PUBLIC_ENABLE_ADSENSE === 'true'");
     expect(layoutContent).toContain('src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4789347477675358"');
 
-    // CSP allows googlesyndication
+    // CSP allows googlesyndication when re-enabled
     const configPath = path.resolve(__dirname, '../../next.config.ts');
     const configContent = fs.readFileSync(configPath, 'utf8');
     expect(configContent).toContain('https://pagead2.googlesyndication.com');
     expect(configContent).toContain('https://*.googlesyndication.com');
 
-    // If .next build output exists, verify rendered HTML
+    // If .next build output exists, verify rendered HTML keeps verification tag
     const indexPath = path.resolve(__dirname, '../../.next/server/app/index.html');
     if (fs.existsSync(indexPath)) {
       const indexHtml = fs.readFileSync(indexPath, 'utf8');
